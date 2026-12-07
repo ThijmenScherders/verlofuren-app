@@ -1566,4 +1566,95 @@ dialog .modal-actions .button.secondary:hover {
     }
 
 }
+
+.export-report {
+    font-family: Arial, sans-serif;
+    color: #1f2937;
+    border-collapse: collapse;
+    width: 100%;
 }
+
+.export-report .export-col-name {
+    width: 180px;
+}
+
+.export-report .export-col-email {
+    width: 230px;
+}
+
+.export-report .export-col-date {
+    width: 120px;
+}
+
+.export-report .export-col-hours {
+    width: 100px;
+}
+
+.export-report .export-col-calculation {
+    width: 140px;
+}
+
+.export-report .export-col-note {
+    width: 280px;
+}
+
+.export-report .export-title {
+    background-color: #1E3A5F;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: bold;
+    padding: 15px;
+}
+
+.export-report .export-period {
+    color: #666666;
+    font-size: 12px;
+    padding: 10px;
+}
+
+.export-report th {
+    background-color: #2563EB;
+    color: #ffffff;
+    font-weight: bold;
+    padding: 12px;
+    border: 1px solid #1E3A5F;
+    text-align: left;
+}
+
+.export-report td {
+    padding: 10px;
+    border: 1px solid #dbe3ed;
+    vertical-align: middle;
+}
+
+.export-report .export-row-even td {
+    background-color: #EFF6FF;
+}
+
+.export-report .export-date {
+    white-space: nowrap;
+    mso-number-format: "\\@";
+}
+
+.export-report .export-hours {
+    text-align: right;
+    mso-number-format: "0.00";
+}
+
+.export-report .export-total td {
+    background-color: #1E3A5F;
+    color: #ffffff;
+    font-weight: bold;
+    border: 1px solid #1E3A5F;
+    padding: 12px;
+}
+
+.export-report .export-spacer td {
+    border: none;
+    height: 12px;
+    padding: 0;
+}
+
+
+}
+/* EXPORT END */

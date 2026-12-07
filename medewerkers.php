@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/config.php';
 
@@ -21,6 +20,11 @@ $scheduleFields = [
     'sunday' => 'Zondag'
 ];
 
+function valid_work_time(string $time): bool
+{
+    return (bool)preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $time);
+}
+
 /*
 |--------------------------------------------------------------------------
 | Formulieren verwerken
@@ -40,6 +44,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($workNumber !== null && mb_strlen($workNumber) > 50) {
         $error = 'Het werknummer mag maximaal 50 tekens bevatten.';
+    }
+
+    $workStartTime = trim($_POST['work_start_time'] ?? '08:45');
+    $workEndTime = trim($_POST['work_end_time'] ?? '16:30');
+
+    if (!$error && (
+        !valid_work_time($workStartTime) ||
+        !valid_work_time($workEndTime) ||
+        $workEndTime <= $workStartTime
+    )) {
+        $error = 'Vul geldige werktijden in. De eindtijd moet later zijn dan de begintijd.';
     }
 
     if ($action === 'create' && !$error) {
@@ -106,9 +121,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         thursday_hours,
                         friday_hours,
                         saturday_hours,
-                        sunday_hours
+                        sunday_hours,
+                        work_start_time,
+                        work_end_time
                     ) VALUES (
-                        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
                     )'
                 );
 
@@ -126,7 +143,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $schedule['thursday_hours'],
                     $schedule['friday_hours'],
                     $schedule['saturday_hours'],
-                    $schedule['sunday_hours']
+                    $schedule['sunday_hours'],
+                    $workStartTime,
+                    $workEndTime
                 ]);
 
                 set_flash('Medewerker is succesvol aangemaakt.');
@@ -201,7 +220,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                          thursday_hours = ?,
                          friday_hours = ?,
                          saturday_hours = ?,
-                         sunday_hours = ?
+                         sunday_hours = ?,
+                         work_start_time = ?,
+                         work_end_time = ?
                      WHERE id = ?'
                 );
 
@@ -216,6 +237,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $schedule['friday_hours'],
                     $schedule['saturday_hours'],
                     $schedule['sunday_hours'],
+                    $workStartTime,
+                    $workEndTime,
                     $id
                 ]);
 
@@ -350,7 +373,7 @@ $csrf = csrf_token();
             <p class="eyebrow">BEHEER</p>
             <h1>Medewerkers</h1>
             <p class="muted">
-                Maak accounts aan en stel saldo, werknummer en werkrooster in.
+                Maak accounts aan en stel saldo, werknummer, werktijden en werkrooster in.
             </p>
         </div>
     </div>
@@ -379,11 +402,7 @@ $csrf = csrf_token();
                 <label>
                     Naam
 
-                    <input
-                        name="name"
-                        required
-                        maxlength="120"
-                    >
+                    <input name="name" required maxlength="120">
                 </label>
 
                 <label>
@@ -447,6 +466,38 @@ $csrf = csrf_token();
                     required
                 >
             </label>
+
+            <h3>Werktijden</h3>
+
+            <p class="muted small">
+                Stel de normale begin- en eindtijd van deze medewerker in.
+            </p>
+
+            <div class="form-grid">
+
+                <label>
+                    Begintijd
+
+                    <input
+                        type="time"
+                        name="work_start_time"
+                        value="08:45"
+                        required
+                    >
+                </label>
+
+                <label>
+                    Eindtijd
+
+                    <input
+                        type="time"
+                        name="work_end_time"
+                        value="16:30"
+                        required
+                    >
+                </label>
+
+            </div>
 
             <h3>Werkuren per dag</h3>
 
@@ -538,14 +589,15 @@ $csrf = csrf_token();
                         $roleLabel = $emp['role'] === 'admin'
                             ? 'Beheerder'
                             : 'Medewerker';
+
+                        $workStart = substr((string)($emp['work_start_time'] ?? '08:45:00'), 0, 5);
+                        $workEnd = substr((string)($emp['work_end_time'] ?? '16:30:00'), 0, 5);
                         ?>
 
                         <tr>
 
                             <td>
-                                <strong>
-                                    <?= e($emp['name']) ?>
-                                </strong>
+                                <strong><?= e($emp['name']) ?></strong>
 
                                 <br>
 
@@ -560,6 +612,12 @@ $csrf = csrf_token();
                                     <?= !empty($emp['work_number'])
                                         ? e($emp['work_number'])
                                         : 'Niet ingevuld' ?>
+                                </span>
+
+                                <br>
+
+                                <span class="muted small">
+                                    Werktijden: <?= e($workStart) ?> - <?= e($workEnd) ?>
                                 </span>
                             </td>
 
@@ -595,10 +653,7 @@ $csrf = csrf_token();
 
                                         <summary>Wijzigen</summary>
 
-                                        <form
-                                            method="post"
-                                            class="compact-form"
-                                        >
+                                        <form method="post" class="compact-form">
 
                                             <input
                                                 type="hidden"
@@ -657,6 +712,36 @@ $csrf = csrf_token();
                                                     required
                                                 >
                                             </label>
+
+                                            <h4>Werktijden</h4>
+
+                                            <div class="form-grid">
+
+                                                <label>
+                                                    Begintijd
+
+                                                    <input
+                                                        type="time"
+                                                        name="work_start_time"
+                                                        value="<?= e($workStart) ?>"
+                                                        required
+                                                    >
+                                                </label>
+
+                                                <label>
+                                                    Eindtijd
+
+                                                    <input
+                                                        type="time"
+                                                        name="work_end_time"
+                                                        value="<?= e($workEnd) ?>"
+                                                        required
+                                                    >
+                                                </label>
+
+                                            </div>
+
+                                            <h4>Werkuren per dag</h4>
 
                                             <div class="week-grid">
 

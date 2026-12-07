@@ -48,8 +48,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeNotificationDialog =
         document.getElementById('closeNotificationDialog');
 
-    const ANNUAL_ALLOWANCE = 193.75;
-
     let calendar;
 
     let currentBalanceYear = new Date().getFullYear();
@@ -400,13 +398,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const totalAvailable = ANNUAL_ALLOWANCE;
+            // Beschikbare uren ophalen uit de persoonlijke instellingen.
+            const totalAvailable = Number(data.total_available);
 
             const used = Number(data.used);
             const remaining = Number(data.remaining);
             const hoursPerDay = Number(data.hours_per_day);
 
             if (
+                !Number.isFinite(totalAvailable) ||
                 !Number.isFinite(used) ||
                 !Number.isFinite(remaining) ||
                 !Number.isFinite(hoursPerDay) ||
@@ -1150,7 +1150,6 @@ document.addEventListener('DOMContentLoaded', () => {
     | Knoppen voor uitbetalingen
     |--------------------------------------------------------------------------
     */
-
     const addPayoutButton = document.getElementById('addPayout');
 
     if (addPayoutButton && payoutDialog) {
@@ -1201,7 +1200,6 @@ document.addEventListener('DOMContentLoaded', () => {
     | Boeking opslaan
     |--------------------------------------------------------------------------
     */
-
     form.addEventListener('submit', async (event) => {
 
         event.preventDefault();
@@ -1347,7 +1345,6 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
 
             errorEl.textContent = err.message;
-
         }
 
     });
