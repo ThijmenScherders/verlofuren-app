@@ -1,8 +1,16 @@
 
 <?php
 require_once __DIR__ . '/config.php';
+
 $user = require_login();
+
 header('Content-Type: application/json; charset=utf-8');
+
+/*
+|--------------------------------------------------------------------------
+| Algemene hulpfuncties
+|--------------------------------------------------------------------------
+*/
 
 function json_error(string $message, int $code = 400): never
 {
@@ -17,9 +25,20 @@ function time_to_minutes(string $time): int
     return ((int)$parts[0] * 60) + (int)$parts[1];
 }
 
+function valid_date(string $date): bool
+{
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+        return false;
+    }
+
+    $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+
+    return $parsed !== false && $parsed->format('Y-m-d') === $date;
+}
+
 /*
 |--------------------------------------------------------------------------
-| Persoonlijke werktijden van een medewerker ophalen
+| Persoonlijke werktijden
 |--------------------------------------------------------------------------
 */
 
@@ -75,14 +94,6 @@ function hours_for_range(
     string $startTime,
     string $endTime
 ): float {
-
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $hoursByDay = [
         1 => (float)$employee['monday_hours'],
         2 => (float)$employee['tuesday_hours'],
@@ -93,15 +104,9 @@ function hours_for_range(
         7 => (float)$employee['sunday_hours']
     ];
 
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
     $workStartTime = employee_work_start($employee);
     $workEndTime = employee_work_end($employee);
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $from = new DateTimeImmutable($start);
     $to = new DateTimeImmutable($end);
 
@@ -119,7 +124,6 @@ function hours_for_range(
     $total = 0.0;
 
     for ($d = $from; $d <= $to; $d = $d->modify('+1 day')) {
-
         $date = $d->format('Y-m-d');
         $weekday = (int)$d->format('N');
 
@@ -175,22 +179,11 @@ function hours_for_range(
     return round($total, 2);
 }
 
-function valid_date(string $date): bool
-{
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-        return false;
-    }
-
-    $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
-
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
-    return $parsed !== false && $parsed->format('Y-m-d') === $date;
-}
+/*
+|--------------------------------------------------------------------------
+| Gebruiker- en toegangsfuncties
+|--------------------------------------------------------------------------
+*/
 
 function get_target_user(array $user, array $input): int
 {
@@ -208,6 +201,7 @@ function check_entry_access(array $user, array $entry): void
         json_error('Geen toegang.', 403);
     }
 }
+
 /*
 |--------------------------------------------------------------------------
 | Vrijdag na Hemelvaartsdag berekenen
@@ -219,28 +213,15 @@ function mandatory_bridge_days(int $year, int $endYear): array
     $days = [];
 
     for ($y = $year; $y <= $endYear; $y++) {
-
         $easter = new DateTimeImmutable('@' . easter_date($y));
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $easter = $easter->setTimezone(
             new DateTimeZone('Europe/Amsterdam')
         );
 
         $ascension = $easter->modify('+39 days');
         $bridgeDay = $ascension->modify('+1 day');
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $days[$bridgeDay->format('Y-m-d')] =
             'Verplichte vrije dag na Hemelvaartsdag';
     }
@@ -253,20 +234,14 @@ function mandatory_bridge_days(int $year, int $endYear): array
 | Nederlandse feestdagen
 |--------------------------------------------------------------------------
 */
+
 function dutch_holidays(int $year, int $endYear): array
 {
     $all = [];
 
     for ($y = $year; $y <= $endYear; $y++) {
-
         $easter = new DateTimeImmutable('@' . easter_date($y));
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $easter = $easter->setTimezone(
             new DateTimeZone('Europe/Amsterdam')
         );
@@ -286,13 +261,6 @@ function dutch_holidays(int $year, int $endYear): array
         $add($easter->modify('+39 days'), 'Hemelvaartsdag');
         $add($easter->modify('+49 days'), 'Eerste pinksterdag');
         $add($easter->modify('+50 days'), 'Tweede pinksterdag');
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
-
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $add(new DateTimeImmutable("$y-12-25"), 'Eerste kerstdag');
         $add(new DateTimeImmutable("$y-12-26"), 'Tweede kerstdag');
 
@@ -300,9 +268,7 @@ function dutch_holidays(int $year, int $endYear): array
             $add(new DateTimeImmutable("$y-05-05"), 'Bevrijdingsdag');
         }
 
-        if (
-            (int)(new DateTimeImmutable("$y-04-27"))->format('N') === 7
-        ) {
+        if ((int)(new DateTimeImmutable("$y-04-27"))->format('N') === 7) {
             unset($all["$y-04-27"]);
 
             $add(
@@ -317,48 +283,27 @@ function dutch_holidays(int $year, int $endYear): array
 
 /*
 |--------------------------------------------------------------------------
-| Saldo van een medewerker voor een bepaald jaar berekenen
+| Saldo van een medewerker berekenen
 |--------------------------------------------------------------------------
 */
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
 function calculate_employee_balance(
     int $userId,
     int $year,
     array $employee
 ): array {
-
     $yearStart = $year . '-01-01';
     $nextYearStart = ($year + 1) . '-01-01';
     $marchEnd = $year . '-04-01';
-<<<<<<< Updated upstream
-    $annualAllowance = (float)$employee['allowance_hours'];
-=======
-<<<<<<< HEAD
 
     $annualAllowance = (float)$employee['allowance_hours'];
 
-=======
-    $annualAllowance = (float)$employee['allowance_hours'];
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $hoursPerDay = (float)$employee['leave_day_hours'];
 
     if ($hoursPerDay <= 0) {
         $hoursPerDay = 7.75;
     }
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     /*
     |--------------------------------------------------------------------------
     | Opgenomen verlof
@@ -391,13 +336,7 @@ function calculate_employee_balance(
 
     $bridgeDays = mandatory_bridge_days($year, $year);
     $bridgeDate = array_key_first($bridgeDays);
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $bridgeCheck = db()->prepare(
         'SELECT COUNT(*)
          FROM leave_entries
@@ -419,25 +358,13 @@ function calculate_employee_balance(
     if (!$bridgeAlreadyBooked) {
         $used += $hoursPerDay;
     }
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     /*
     |--------------------------------------------------------------------------
     | Tijd voor tijd
     |--------------------------------------------------------------------------
     */
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $creditStmt = db()->prepare(
         'SELECT COALESCE(SUM(minutes), 0)
          FROM time_credits
@@ -445,13 +372,7 @@ function calculate_employee_balance(
            AND work_date >= ?
            AND work_date < ?'
     );
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $creditStmt->execute([
         $userId,
         $yearStart,
@@ -459,25 +380,13 @@ function calculate_employee_balance(
     ]);
 
     $creditHours = (int)$creditStmt->fetchColumn() / 60;
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     /*
     |--------------------------------------------------------------------------
     | Uitbetaalde uren
     |--------------------------------------------------------------------------
     */
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $payoutStmt = db()->prepare(
         'SELECT COALESCE(SUM(hours), 0)
          FROM leave_payouts
@@ -485,41 +394,21 @@ function calculate_employee_balance(
            AND payout_date >= ?
            AND payout_date < ?'
     );
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $payoutStmt->execute([
         $userId,
         $yearStart,
         $nextYearStart
     ]);
-<<<<<<< Updated upstream
-    $payoutHours = (float)$payoutStmt->fetchColumn();
-=======
-<<<<<<< HEAD
 
     $payoutHours = (float)$payoutStmt->fetchColumn();
 
-=======
-    $payoutHours = (float)$payoutStmt->fetchColumn();
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     /*
     |--------------------------------------------------------------------------
     | Verlof opgenomen in januari, februari en maart
     |--------------------------------------------------------------------------
     */
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $earlyLeaveStmt = db()->prepare(
         'SELECT COALESCE(SUM(hours), 0)
          FROM leave_entries
@@ -528,42 +417,22 @@ function calculate_employee_balance(
            AND start_date >= ?
            AND start_date < ?'
     );
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $earlyLeaveStmt->execute([
         $userId,
         'leave',
         $yearStart,
         $marchEnd
     ]);
-<<<<<<< Updated upstream
-    $earlyLeaveHours = (float)$earlyLeaveStmt->fetchColumn();
-=======
-<<<<<<< HEAD
 
     $earlyLeaveHours = (float)$earlyLeaveStmt->fetchColumn();
 
-=======
-    $earlyLeaveHours = (float)$earlyLeaveStmt->fetchColumn();
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     /*
     |--------------------------------------------------------------------------
     | Uitbetalingen in januari, februari en maart
     |--------------------------------------------------------------------------
     */
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $earlyPayoutStmt = db()->prepare(
         'SELECT COALESCE(SUM(hours), 0)
          FROM leave_payouts
@@ -584,21 +453,14 @@ function calculate_employee_balance(
 
     /*
     |--------------------------------------------------------------------------
-    | Overgebleven uren van het vorige jaar berekenen
+    | Overgebleven uren van het vorige jaar
     |--------------------------------------------------------------------------
     */
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $carryoverHours = 0.0;
     $excessHours = 0.0;
 
     if ($year >= 2027) {
-
         $previousYearBalance = calculate_employee_balance(
             $userId,
             $year - 1,
@@ -630,13 +492,7 @@ function calculate_employee_balance(
     */
 
     $excessUsed = min($earlyUsage, $excessHours);
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $excessRemaining = max(
         0,
         $excessHours - $excessUsed
@@ -664,13 +520,6 @@ function calculate_employee_balance(
         + $creditHours
         + $carryoverHours;
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $remaining = $totalAvailable
         - $used
         - $payoutHours
@@ -696,39 +545,18 @@ function calculate_employee_balance(
 | Automatische meldingen voor oude verlofuren
 |--------------------------------------------------------------------------
 */
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
 function create_carryover_notification(
     int $userId,
     array $employee
 ): void {
-
     $currentDate = date('Y-m-d');
-<<<<<<< Updated upstream
+
     $date = new DateTimeImmutable($currentDate);
     $year = (int)$date->format('Y');
     $month = (int)$date->format('n');
-=======
-<<<<<<< HEAD
 
-    $date = new DateTimeImmutable($currentDate);
-
-    $year = (int)$date->format('Y');
-    $month = (int)$date->format('n');
-
-=======
-    $date = new DateTimeImmutable($currentDate);
-    $year = (int)$date->format('Y');
-    $month = (int)$date->format('n');
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     if ($year < 2027 || !in_array($month, [1, 2, 3], true)) {
-
         $stmt = db()->prepare(
             'DELETE FROM notifications
              WHERE user_id = ?
@@ -744,17 +572,8 @@ function create_carryover_notification(
     }
 
     $previousYear = $year - 1;
-<<<<<<< Updated upstream
-    $notificationKey = "carryover-{$year}";
-=======
-<<<<<<< HEAD
-
     $notificationKey = "carryover-{$year}";
 
-=======
-    $notificationKey = "carryover-{$year}";
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $balance = calculate_employee_balance(
         $userId,
         $year,
@@ -764,7 +583,6 @@ function create_carryover_notification(
     $excessRemaining = (float)$balance['excess_remaining'];
 
     if ($excessRemaining <= 0) {
-
         $stmt = db()->prepare(
             'DELETE FROM notifications
              WHERE user_id = ?
@@ -793,7 +611,6 @@ function create_carryover_notification(
     };
 
     $message = match ($month) {
-
         1 => "Je hebt nog {$hours} uur aan overtollige verlofuren uit {$previousYear} openstaan. "
             . "Gebruik deze uren of laat ze uitbetalen vóór 1 april {$year}.",
 
@@ -841,13 +658,7 @@ function create_carryover_notification(
 | Meldingen na een wijziging opnieuw berekenen
 |--------------------------------------------------------------------------
 */
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
 function refresh_carryover_notification(int $userId): void
 {
     $stmt = db()->prepare(
@@ -855,25 +666,13 @@ function refresh_carryover_notification(int $userId): void
     );
 
     $stmt->execute([$userId]);
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $employee = $stmt->fetch();
 
     if (!$employee) {
         return;
     }
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     create_carryover_notification(
         $userId,
         $employee
@@ -882,16 +681,10 @@ function refresh_carryover_notification(int $userId): void
 
 /*
 |--------------------------------------------------------------------------
-| GET: kalendergegevens, jaarsaldo en uitbetalingen ophalen
+| GET: gegevens ophalen
 |--------------------------------------------------------------------------
 */
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
@@ -903,7 +696,6 @@ if ($method === 'GET') {
     */
 
     if (isset($_GET['requests'])) {
-
         if ($user['role'] !== 'admin') {
             json_error('Geen toegang.', 403);
         }
@@ -932,10 +724,7 @@ if ($method === 'GET') {
     */
 
     if (isset($_GET['notifications'])) {
-
-        refresh_carryover_notification(
-            (int)$user['id']
-        );
+        refresh_carryover_notification((int)$user['id']);
 
         $notificationStmt = db()->prepare(
             'SELECT
@@ -950,33 +739,18 @@ if ($method === 'GET') {
              ORDER BY created_at DESC, id DESC'
         );
 
-        $notificationStmt->execute([
-            $user['id']
-        ]);
+        $notificationStmt->execute([$user['id']]);
 
         $notifications = $notificationStmt->fetchAll();
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $unreadCount = 0;
 
         foreach ($notifications as $notification) {
-
             if ($notification['read_at'] === null) {
                 $unreadCount++;
             }
         }
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         echo json_encode([
             'notifications' => $notifications,
             'unread_count' => $unreadCount
@@ -984,29 +758,14 @@ if ($method === 'GET') {
 
         exit;
     }
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     /*
     |--------------------------------------------------------------------------
     | Jaarsaldo ophalen
     |--------------------------------------------------------------------------
     */
-<<<<<<< Updated upstream
-    if (isset($_GET['balance_year'])) {
-=======
-<<<<<<< HEAD
 
     if (isset($_GET['balance_year'])) {
-
-=======
-    if (isset($_GET['balance_year'])) {
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $year = filter_var(
             $_GET['balance_year'],
             FILTER_VALIDATE_INT
@@ -1057,45 +816,20 @@ if ($method === 'GET') {
     | Uitbetalingen voor een bepaald jaar ophalen
     |--------------------------------------------------------------------------
     */
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     if (isset($_GET['payouts_year'])) {
-
         $year = filter_var(
             $_GET['payouts_year'],
             FILTER_VALIDATE_INT
         );
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         if ($year === false || $year < 2000 || $year > 2200) {
             json_error('Ongeldig kalenderjaar.');
         }
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $yearStart = $year . '-01-01';
         $nextYearStart = ($year + 1) . '-01-01';
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $sql = 'SELECT
                     p.id,
                     p.user_id,
@@ -1109,13 +843,7 @@ if ($method === 'GET') {
                   AND p.payout_date < ?';
 
         $params = [$yearStart, $nextYearStart];
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         if ($user['role'] !== 'admin') {
             $sql .= ' AND p.user_id = ?';
             $params[] = $user['id'];
@@ -1125,33 +853,15 @@ if ($method === 'GET') {
         }
 
         $sql .= ' ORDER BY p.payout_date DESC, p.id DESC';
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $stmt = db()->prepare($sql);
         $stmt->execute($params);
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         echo json_encode(
             $stmt->fetchAll(),
             JSON_UNESCAPED_UNICODE
         );
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         exit;
     }
 
@@ -1163,25 +873,23 @@ if ($method === 'GET') {
 
     $start = (string)($_GET['start'] ?? date('Y-m-01'));
     $end = (string)($_GET['end'] ?? date('Y-m-t'));
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     if (!valid_date($start) || !valid_date($end)) {
         json_error('Ongeldige kalenderdatums.');
     }
 
-    $isAdmin = $user['role'] === 'admin';
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
+    if ($end < $start) {
+        json_error('De einddatum ligt vóór de begindatum.');
+    }
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
+    $isAdmin = $user['role'] === 'admin';
+
+    /*
+    |--------------------------------------------------------------------------
+    | Definitieve boekingen ophalen
+    |--------------------------------------------------------------------------
+    */
+
     $sql = 'SELECT
                 l.id,
                 l.user_id,
@@ -1197,18 +905,8 @@ if ($method === 'GET') {
             FROM leave_entries l
             JOIN users u ON u.id = l.user_id
             WHERE l.start_date <= ? AND l.end_date >= ?';
-<<<<<<< Updated upstream
-   
-   $params = [$end, $start];
-=======
-<<<<<<< HEAD
 
     $params = [$end, $start];
-=======
-   
-   $params = [$end, $start];
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
 
     if (!$isAdmin) {
         $sql .= ' AND l.user_id = ?';
@@ -1217,50 +915,16 @@ if ($method === 'GET') {
 
     $stmt = db()->prepare($sql);
     $stmt->execute($params);
-<<<<<<< Updated upstream
-    $events = [];
-=======
-<<<<<<< HEAD
 
     $events = [];
 
-=======
-    $events = [];
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
-    /*
-    |--------------------------------------------------------------------------
-    | Definitieve boekingen ophalen
-    |--------------------------------------------------------------------------
-    */
-<<<<<<< Updated upstream
     foreach ($stmt->fetchAll() as $r) {
         $bookingType = $r['booking_type'];
-=======
-<<<<<<< HEAD
 
-    foreach ($stmt->fetchAll() as $r) {
-
-        $bookingType = $r['booking_type'];
-
-=======
-    foreach ($stmt->fetchAll() as $r) {
-        $bookingType = $r['booking_type'];
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $prefix = $isAdmin ? $r['name'] . ' — ' : '';
         $noteText = $r['note'] ? ' · ' . $r['note'] : '';
-<<<<<<< Updated upstream
-        switch ($bookingType) {
-=======
-<<<<<<< HEAD
 
         switch ($bookingType) {
-
-=======
-        switch ($bookingType) {
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
             case 'sick':
                 $title = $prefix . 'Ziek' . $noteText;
                 $backgroundColor = '#000000';
@@ -1287,8 +951,7 @@ if ($method === 'GET') {
 
             case 'leave':
             default:
-                $title =
-                    $prefix .
+                $title = $prefix .
                     number_format((float)$r['hours'], 2, ',', '.') .
                     ' uur verlof' .
                     $noteText;
@@ -1322,14 +985,6 @@ if ($method === 'GET') {
             'borderColor' => $borderColor,
             'textColor' => '#ffffff',
             'classNames' => $classNames,
-
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
             'extendedProps' => [
                 'entry_type' => $bookingType,
                 'user_id' => (int)$r['user_id'],
@@ -1359,13 +1014,6 @@ if ($method === 'GET') {
                      AND r.start_date <= ?
                      AND r.end_date >= ?';
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $requestParams = ['pending', $end, $start];
 
     if (!$isAdmin) {
@@ -1379,90 +1027,41 @@ if ($method === 'GET') {
     $requestStmt->execute($requestParams);
 
     foreach ($requestStmt->fetchAll() as $r) {
-
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $bookingType = $r['booking_type'];
 
         $prefix = $isAdmin ? $r['name'] . ' — ' : '';
         $noteText = $r['note'] ? ' · ' . $r['note'] : '';
 
-<<<<<<< HEAD
         switch ($bookingType) {
-
-<<<<<<< Updated upstream
-        switch ($bookingType) {
-
-
-=======
-=======
-
-        switch ($bookingType) {
-
-
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
             case 'doctor':
                 $title = $prefix . 'Doktersafspraak' . $noteText;
                 $backgroundColor = '#60a5fa';
                 $borderColor = '#2563eb';
                 break;
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
             case 'dentist':
                 $title = $prefix . 'Tandartsafspraak' . $noteText;
                 $backgroundColor = '#5eead4';
                 $borderColor = '#0f766e';
                 break;
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
             case 'specialist':
                 $title = $prefix . 'Specialistafspraak' . $noteText;
                 $backgroundColor = '#c4b5fd';
                 $borderColor = '#7c3aed';
                 break;
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
             case 'leave':
             default:
                 $title = $prefix .
                     number_format((float)$r['hours'], 2, ',', '.') .
                     ' uur verlof';
+
                 $backgroundColor = '#fca5a5';
                 $borderColor = '#dc2626';
                 break;
         }
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $events[] = [
             'id' => 'request-' . $r['id'],
             'title' => '⏳ In afwachting — ' . $title,
@@ -1476,14 +1075,6 @@ if ($method === 'GET') {
             'textColor' => '#1e293b',
             'classNames' => ['pending-request-event'],
             'editable' => false,
-
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
             'extendedProps' => [
                 'entry_type' => $bookingType,
                 'request_id' => (int)$r['id'],
@@ -1517,91 +1108,36 @@ if ($method === 'GET') {
                   JOIN users u ON u.id = t.user_id
                   WHERE t.work_date >= ? AND t.work_date <= ?';
 
-<<<<<<< HEAD
     $creditParams = [$start, $end];
 
-<<<<<<< Updated upstream
-    $creditParams = [$start, $end];
-
-
-=======
-=======
-
-    $creditParams = [$start, $end];
-
-
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     if (!$isAdmin) {
         $creditSql .= ' AND t.user_id = ?';
         $creditParams[] = $user['id'];
     }
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $creditStmt = db()->prepare($creditSql);
     $creditStmt->execute($creditParams);
 
-<<<<<<< HEAD
     foreach ($creditStmt->fetchAll() as $r) {
-
-<<<<<<< Updated upstream
-    foreach ($creditStmt->fetchAll() as $r) {
-
-
-=======
-=======
-
-    foreach ($creditStmt->fetchAll() as $r) {
-
-
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $creditHours = (int)$r['minutes'] / 60;
 
         $events[] = [
             'id' => 'credit-' . $r['id'],
-
             'title' =>
                 ($isAdmin ? $r['name'] . ' — ' : '') .
                 '+' .
                 number_format($creditHours, 2, ',', '.') .
                 ' uur tijd-voor-tijd' .
                 ($r['note'] ? ' · ' . $r['note'] : ''),
-
             'start' => $r['work_date'],
-
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
             'end' => (new DateTimeImmutable($r['work_date']))
                 ->modify('+1 day')
                 ->format('Y-m-d'),
-
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
             'allDay' => true,
-
             'backgroundColor' => '#26965b',
             'borderColor' => '#26965b',
             'textColor' => '#ffffff',
-
             'classNames' => ['time-credit-event'],
-
             'extendedProps' => [
                 'entry_type' => 'time_credit',
                 'user_id' => (int)$r['user_id'],
@@ -1618,28 +1154,13 @@ if ($method === 'GET') {
     |--------------------------------------------------------------------------
     */
 
-    foreach (
-        dutch_holidays(
-            (int)substr($start, 0, 4),
-            (int)substr($end, 0, 4)
-        ) as $date => $name
-    ) {
+    $holidays = dutch_holidays(
+        (int)substr($start, 0, 4),
+        (int)substr($end, 0, 4)
+    );
 
-<<<<<<< HEAD
+    foreach ($holidays as $date => $name) {
         if ($date >= $start && $date <= $end) {
-
-<<<<<<< Updated upstream
-        if ($date >= $start && $date <= $end) {
-
-
-=======
-=======
-
-        if ($date >= $start && $date <= $end) {
-
-
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
             $events[] = [
                 'title' => $name,
                 'start' => $date,
@@ -1653,13 +1174,6 @@ if ($method === 'GET') {
         }
     }
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     /*
     |--------------------------------------------------------------------------
     | Verplichte brugdagen toevoegen
@@ -1671,99 +1185,40 @@ if ($method === 'GET') {
         (int)substr($end, 0, 4)
     );
 
-<<<<<<< HEAD
     if ($isAdmin) {
-
-<<<<<<< Updated upstream
-    if ($isAdmin) {
-
-
-=======
-=======
-
-    if ($isAdmin) {
-
-
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $employeeStmt = db()->query(
             'SELECT id, name FROM users ORDER BY name'
         );
 
-<<<<<<< HEAD
         $calendarEmployees = $employeeStmt->fetchAll();
-
-<<<<<<< Updated upstream
-        $calendarEmployees = $employeeStmt->fetchAll();
-
-
-=======
-=======
-
-        $calendarEmployees = $employeeStmt->fetchAll();
-
-
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     } else {
-
         $calendarEmployees = [[
             'id' => $user['id'],
             'name' => $user['name']
         ]];
     }
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     foreach ($bridgeDays as $date => $name) {
-
         if ($date < $start || $date > $end) {
             continue;
         }
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         foreach ($calendarEmployees as $employee) {
-
             $events[] = [
                 'id' => 'bridge-' . $employee['id'] . '-' . $date,
-
                 'title' =>
                     ($isAdmin ? $employee['name'] . ' — ' : '') .
                     $name,
-
                 'start' => $date,
-
                 'end' => (new DateTimeImmutable($date))
                     ->modify('+1 day')
                     ->format('Y-m-d'),
-
                 'allDay' => true,
-
                 'backgroundColor' => '#7c3aed',
                 'borderColor' => '#6d28d9',
                 'textColor' => '#ffffff',
-
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
                 'classNames' => ['mandatory-bridge-event'],
                 'editable' => false,
-
                 'extendedProps' => [
                     'holiday' => true,
                     'mandatory_bridge' => true,
@@ -1777,13 +1232,6 @@ if ($method === 'GET') {
     exit;
 }
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
 /*
 |--------------------------------------------------------------------------
 | POST: wijzigingen verwerken
@@ -1794,38 +1242,18 @@ if ($method !== 'POST') {
     json_error('Methode niet toegestaan.', 405);
 }
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
 /*
- * Eerst JSON proberen te lezen.
- * Als er geen JSON is ontvangen, gebruiken we formuliergegevens.
- */
+|--------------------------------------------------------------------------
+| Invoer uitlezen en CSRF controleren
+|--------------------------------------------------------------------------
+*/
 
 $input = json_decode(file_get_contents('php://input'), true);
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
 if (!is_array($input)) {
     $input = $_POST;
 }
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
 if (!hash_equals(
     csrf_token(),
     (string)($input['csrf'] ?? '')
@@ -1833,37 +1261,15 @@ if (!hash_equals(
     json_error('Sessie verlopen. Vernieuw de pagina.', 419);
 }
 
-<<<<<<< HEAD
 $action = (string)($input['action'] ?? '');
 
-<<<<<<< Updated upstream
-$action = (string)($input['action'] ?? '');
-
-
-=======
-=======
-
-$action = (string)($input['action'] ?? '');
-
-
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
 /*
 |--------------------------------------------------------------------------
 | Eigen aanvraag verwijderen zolang deze in afwachting is
 |--------------------------------------------------------------------------
 */
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
 if ($action === 'delete_request') {
-
-    // Een admin kan deze actie niet gebruiken.
     if ($user['role'] === 'admin') {
         json_error(
             'Een admin kan deze aanvraag niet op deze manier verwijderen.',
@@ -1871,30 +1277,11 @@ if ($action === 'delete_request') {
         );
     }
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $requestId = (int)($input['request_id'] ?? 0);
 
     if ($requestId <= 0) {
         json_error('Ongeldige aanvraag.');
     }
-
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
-    /*
-     * Alleen de eigenaar van de aanvraag kan deze verwijderen.
-     * De aanvraag moet bovendien nog in afwachting zijn.
-     */
 
     $stmt = db()->prepare(
         "DELETE FROM leave_requests
@@ -1923,36 +1310,16 @@ if ($action === 'delete_request') {
     exit;
 }
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
 /*
 |--------------------------------------------------------------------------
 | Aanvraag goedkeuren of afwijzen
 |--------------------------------------------------------------------------
 */
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
 if (in_array($action, ['approve_request', 'reject_request'], true)) {
-
     if ($user['role'] !== 'admin') {
         json_error('Alleen een admin kan aanvragen beoordelen.', 403);
     }
-
-    /*
-     * Zowel request_id als id accepteren.
-     * admin.php verstuurt request_id.
-     */
 
     $requestId = (int)($input['request_id'] ?? $input['id'] ?? 0);
 
@@ -1963,7 +1330,6 @@ if (in_array($action, ['approve_request', 'reject_request'], true)) {
     $pdo = db();
 
     try {
-
         $pdo->beginTransaction();
 
         $stmt = $pdo->prepare(
@@ -1973,58 +1339,22 @@ if (in_array($action, ['approve_request', 'reject_request'], true)) {
              FOR UPDATE'
         );
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $stmt->execute([$requestId]);
         $request = $stmt->fetch();
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         if (!$request) {
             throw new RuntimeException('Aanvraag niet gevonden.');
         }
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         if ($request['status'] !== 'pending') {
             throw new RuntimeException(
                 'Deze aanvraag is al beoordeeld.'
             );
         }
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $employeeId = (int)$request['user_id'];
 
         if ($action === 'approve_request') {
-
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
             $insert = $pdo->prepare(
                 'INSERT INTO leave_entries (
                     user_id,
@@ -2039,13 +1369,6 @@ if (in_array($action, ['approve_request', 'reject_request'], true)) {
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
             $insert->execute([
                 $employeeId,
                 $request['start_date'],
@@ -2079,9 +1402,7 @@ if (in_array($action, ['approve_request', 'reject_request'], true)) {
             $message = 'Je aanvraag voor ' .
                 $request['start_date'] .
                 ' is goedgekeurd.';
-
         } else {
-
             $update = $pdo->prepare(
                 "UPDATE leave_requests
                  SET status = 'rejected',
@@ -2137,23 +1458,8 @@ if (in_array($action, ['approve_request', 'reject_request'], true)) {
                 : 'rejected'
         ], JSON_UNESCAPED_UNICODE);
 
-<<<<<<< HEAD
         exit;
-
-<<<<<<< Updated upstream
-        exit;
-
-
-=======
-=======
-
-        exit;
-
-
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     } catch (Throwable $e) {
-
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
@@ -2169,7 +1475,6 @@ if (in_array($action, ['approve_request', 'reject_request'], true)) {
 */
 
 if ($action === 'mark_notifications_read') {
-
     $stmt = db()->prepare(
         'UPDATE notifications
          SET read_at = NOW()
@@ -2177,14 +1482,9 @@ if ($action === 'mark_notifications_read') {
            AND read_at IS NULL'
     );
 
-    $stmt->execute([
-        $user['id']
-    ]);
+    $stmt->execute([$user['id']]);
 
-    echo json_encode([
-        'ok' => true
-    ], JSON_UNESCAPED_UNICODE);
-
+    echo json_encode(['ok' => true], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -2195,7 +1495,6 @@ if ($action === 'mark_notifications_read') {
 */
 
 if ($action === 'save_payout') {
-
     $targetUser = get_target_user($user, $input);
 
     $payoutDate = (string)($input['payout_date'] ?? '');
@@ -2211,13 +1510,6 @@ if ($action === 'save_payout') {
         json_error('Kies een geldige uitbetalingsdatum.');
     }
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     if ($hours === false || $hours <= 0 || $hours > 1000) {
         json_error('Vul een geldig aantal uit te betalen uren in.');
     }
@@ -2233,7 +1525,6 @@ if ($action === 'save_payout') {
     );
 
     $targetStmt->execute([$targetUser]);
-
     $target = $targetStmt->fetch();
 
     if (!$target) {
@@ -2291,7 +1582,6 @@ if ($action === 'save_payout') {
 */
 
 if ($action === 'delete_payout') {
-
     $id = (int)($input['id'] ?? 0);
 
     if ($id <= 0) {
@@ -2303,7 +1593,6 @@ if ($action === 'delete_payout') {
     );
 
     $stmt->execute([$id]);
-
     $existing = $stmt->fetch();
 
     if (!$existing) {
@@ -2311,13 +1600,7 @@ if ($action === 'delete_payout') {
     }
 
     check_entry_access($user, $existing);
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     db()->prepare(
         'DELETE FROM leave_payouts WHERE id = ?'
     )->execute([$id]);
@@ -2327,7 +1610,6 @@ if ($action === 'delete_payout') {
     );
 
     echo json_encode(['ok' => true]);
-
     exit;
 }
 
@@ -2338,7 +1620,6 @@ if ($action === 'delete_payout') {
 */
 
 if ($action === 'save_credit') {
-
     $id = (string)($input['id'] ?? '');
 
     if (str_starts_with($id, 'credit-')) {
@@ -2348,13 +1629,6 @@ if ($action === 'save_credit') {
     $id = (int)$id;
 
     $targetUser = get_target_user($user, $input);
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
-
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $workDate = (string)($input['work_date'] ?? '');
 
     $minutes = filter_var(
@@ -2362,13 +1636,6 @@ if ($action === 'save_credit') {
         FILTER_VALIDATE_INT
     );
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $note = trim((string)($input['note'] ?? ''));
 
     if (!valid_date($workDate)) {
@@ -2379,13 +1646,6 @@ if ($action === 'save_credit') {
         json_error('Tijd-voor-tijd moet minimaal 15 minuten zijn.');
     }
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     if ($minutes > 2147483647) {
         json_error('Het ingevoerde aantal minuten is te groot.');
     }
@@ -2403,7 +1663,6 @@ if ($action === 'save_credit') {
     $oldTargetUser = null;
 
     if ($id > 0) {
-
         $existingStmt = db()->prepare(
             'SELECT * FROM time_credits WHERE id = ?'
         );
@@ -2415,21 +1674,8 @@ if ($action === 'save_credit') {
             json_error('Tijd-voor-tijdboeking niet gevonden.', 404);
         }
 
-<<<<<<< HEAD
         check_entry_access($user, $existing);
 
-<<<<<<< Updated upstream
-        check_entry_access($user, $existing);
-
-
-=======
-=======
-
-        check_entry_access($user, $existing);
-
-
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $oldTargetUser = (int)$existing['user_id'];
 
         if ($user['role'] !== 'admin') {
@@ -2447,22 +1693,7 @@ if ($action === 'save_credit') {
             mb_substr($note, 0, 255),
             $id
         ]);
-
-<<<<<<< HEAD
     } else {
-
-<<<<<<< Updated upstream
-    } else {
-
-
-=======
-=======
-
-    } else {
-
-
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         db()->prepare(
             'INSERT INTO time_credits
                 (user_id, work_date, minutes, note)
@@ -2478,13 +1709,7 @@ if ($action === 'save_credit') {
     if ($oldTargetUser !== null && $oldTargetUser !== $targetUser) {
         refresh_carryover_notification($oldTargetUser);
     }
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     refresh_carryover_notification($targetUser);
 
     echo json_encode([
@@ -2501,15 +1726,8 @@ if ($action === 'save_credit') {
 | Tijd voor tijd verwijderen
 |--------------------------------------------------------------------------
 */
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
 if ($action === 'delete_credit') {
-
     $id = (string)($input['id'] ?? '');
 
     if (str_starts_with($id, 'credit-')) {
@@ -2523,7 +1741,6 @@ if ($action === 'delete_credit') {
     );
 
     $stmt->execute([$id]);
-
     $existing = $stmt->fetch();
 
     if (!$existing) {
@@ -2551,7 +1768,6 @@ if ($action === 'delete_credit') {
 */
 
 if ($action === 'save') {
-
     $id = (int)($input['id'] ?? 0);
 
     $targetUser = get_target_user($user, $input);
@@ -2596,9 +1812,10 @@ if ($action === 'save') {
     if ($end < $start) {
         json_error('De einddatum mag niet vóór de begindatum liggen.');
     }
+
     /*
     |--------------------------------------------------------------------------
-    | Weekend controleren: geen enkele boeking of aanvraag op zaterdag/zondag
+    | Weekend controleren
     |--------------------------------------------------------------------------
     */
 
@@ -2634,31 +1851,6 @@ if ($action === 'save') {
     |--------------------------------------------------------------------------
     */
 
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
-=======
->>>>>>> Stashed changes
-    if (
-
-        !$isAppointment &&
-
-        ($startTime < '08:45' || $endTime > '16:30')
-
-    ) {
-
-        json_error(
-
-            'De tijden moeten binnen je normale werktijden vallen: 08:45 tot 16:30.'
-
-        );
-
-    }
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     $stmt = db()->prepare(
         'SELECT * FROM users WHERE id = ?'
     );
@@ -2670,14 +1862,10 @@ if ($action === 'save') {
         json_error('Medewerker niet gevonden.');
     }
 
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
     $workStartTime = employee_work_start($target);
     $workEndTime = employee_work_end($target);
 
     if (!$isAppointment) {
-
         if (
             $startTime < $workStartTime ||
             $endTime > $workEndTime
@@ -2689,24 +1877,17 @@ if ($action === 'save') {
         }
     }
 
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
     /*
     |--------------------------------------------------------------------------
-    | Ziek, dokter, tandarts en specialist kosten geen verlofuren
+    | Uren berekenen
     |--------------------------------------------------------------------------
     */
 
     if ($isNonLeave) {
-
         $hours = 0.0;
         $mode = 'automatic';
-
     } elseif ($mode === 'automatic') {
-
         try {
-
             $hours = hours_for_range(
                 $target,
                 $start,
@@ -2714,15 +1895,10 @@ if ($action === 'save') {
                 $startTime,
                 $endTime
             );
-
         } catch (Throwable $e) {
-
             json_error($e->getMessage());
-
         }
-
     } else {
-
         $hours = filter_var(
             $input['hours'] ?? null,
             FILTER_VALIDATE_FLOAT
@@ -2746,7 +1922,6 @@ if ($action === 'save') {
         $holidayNames = [];
 
         for ($d = $from; $d <= $to; $d = $d->modify('+1 day')) {
-
             $date = $d->format('Y-m-d');
 
             if (isset($holidays[$date])) {
@@ -2783,7 +1958,6 @@ if ($action === 'save') {
             'specialist'
         ], true)
     ) {
-
         $stmt = db()->prepare(
             "INSERT INTO leave_requests (
                 user_id,
@@ -2799,13 +1973,6 @@ if ($action === 'save') {
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
         );
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $stmt->execute([
             $user['id'],
             $start,
@@ -2837,18 +2004,10 @@ if ($action === 'save') {
     $oldTargetUser = null;
 
     if ($id > 0) {
-
         $stmt = db()->prepare(
             'SELECT * FROM leave_entries WHERE id = ?'
         );
 
-<<<<<<< HEAD
-=======
-
-<<<<<<< Updated upstream
-=======
->>>>>>> bcf3f9c99b09648ed4a169392f66a041cd2fa9dc
->>>>>>> Stashed changes
         $stmt->execute([$id]);
         $existing = $stmt->fetch();
 
@@ -2888,9 +2047,7 @@ if ($action === 'save') {
             mb_substr($note, 0, 255),
             $id
         ]);
-
     } else {
-
         /*
         |--------------------------------------------------------------------------
         | Nieuwe boeking toevoegen
@@ -2925,10 +2082,10 @@ if ($action === 'save') {
     }
 
     /*
-     * Na de wijziging de melding opnieuw berekenen.
-     * Als een admin de boeking naar een andere medewerker verplaatst,
-     * wordt ook de melding van de oude medewerker bijgewerkt.
-     */
+    |--------------------------------------------------------------------------
+    | Meldingen opnieuw berekenen
+    |--------------------------------------------------------------------------
+    */
 
     if ($oldTargetUser !== null && $oldTargetUser !== $targetUser) {
         refresh_carryover_notification($oldTargetUser);
@@ -2952,7 +2109,6 @@ if ($action === 'save') {
 */
 
 if ($action === 'delete') {
-
     $id = (int)($input['id'] ?? 0);
 
     $stmt = db()->prepare(
@@ -2980,5 +2136,11 @@ if ($action === 'delete') {
 
     exit;
 }
+
+/*
+|--------------------------------------------------------------------------
+| Onbekende actie
+|--------------------------------------------------------------------------
+*/
 
 json_error('Onbekende actie.');
