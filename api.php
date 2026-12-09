@@ -542,6 +542,34 @@ function calculate_employee_balance(
 
 /*
 |--------------------------------------------------------------------------
+| Maximale uitbetaling berekenen
+|--------------------------------------------------------------------------
+*/
+
+function maximum_payout_hours(
+    int $userId,
+    string $payoutDate,
+    array $employee
+): float {
+    $payoutYear = (int)substr($payoutDate, 0, 4);
+
+    $balance = calculate_employee_balance(
+        $userId,
+        $payoutYear,
+        $employee
+    );
+
+    $maximumPayout = (float)$balance['remaining'];
+
+    if ($payoutDate < $payoutYear . '-04-01') {
+        $maximumPayout += (float)$balance['excess_remaining'];
+    }
+
+    return max(0, round($maximumPayout, 2));
+}
+
+/*
+|--------------------------------------------------------------------------
 | Automatische meldingen voor oude verlofuren
 |--------------------------------------------------------------------------
 */
@@ -1003,6 +1031,7 @@ if ($method === 'GET') {
     |--------------------------------------------------------------------------
     | Aanvragen in afwachting ophalen voor de kalender
     |--------------------------------------------------------------------------
+    | Uitbetalingsaanvragen worden hier bewust uitgesloten.
     */
 
     $requestSql = 'SELECT
@@ -1011,10 +1040,16 @@ if ($method === 'GET') {
                    FROM leave_requests r
                    JOIN users u ON u.id = r.user_id
                    WHERE r.status = ?
+                     AND r.booking_type <> ?
                      AND r.start_date <= ?
                      AND r.end_date >= ?';
 
-    $requestParams = ['pending', $end, $start];
+    $requestParams = [
+        'pending',
+        'payout',
+        $end,
+        $start
+    ];
 
     if (!$isAdmin) {
         $requestSql .= ' AND r.user_id = ?';
@@ -1355,54 +1390,157 @@ if (in_array($action, ['approve_request', 'reject_request'], true)) {
         $employeeId = (int)$request['user_id'];
 
         if ($action === 'approve_request') {
-            $insert = $pdo->prepare(
-                'INSERT INTO leave_entries (
-                    user_id,
-                    start_date,
-                    end_date,
-                    start_time,
-                    end_time,
-                    hours,
-                    calculation_mode,
-                    booking_type,
-                    note
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
-            );
 
-            $insert->execute([
-                $employeeId,
-                $request['start_date'],
-                $request['end_date'],
-                $request['start_time'],
-                $request['end_time'],
-                $request['hours'],
-                $request['calculation_mode'],
-                $request['booking_type'],
-                $request['note']
-            ]);
+            /*
+            |--------------------------------------------------------------------------
+            | Uitbetalingsaanvraag goedkeuren
+            |--------------------------------------------------------------------------
+            */
 
-            $entryId = (int)$pdo->lastInsertId();
+            if ($request['booking_type'] === 'payout') {
 
-            $update = $pdo->prepare(
-                "UPDATE leave_requests
-                 SET status = 'approved',
-                     entry_id = ?,
-                     reviewed_at = NOW(),
-                     reviewed_by = ?
-                 WHERE id = ?"
-            );
+                // Medewerker vergrendelen om gelijktijdige uitbetalingen te voorkomen.
+                $employeeStmt = $pdo->prepare(
+                    'SELECT * FROM users WHERE id = ? FOR UPDATE'
+                );
 
-            $update->execute([
-                $entryId,
-                $user['id'],
-                $requestId
-            ]);
+                $employeeStmt->execute([$employeeId]);
+                $employee = $employeeStmt->fetch();
 
-            $title = 'Aanvraag goedgekeurd';
-            $message = 'Je aanvraag voor ' .
-                $request['start_date'] .
-                ' is goedgekeurd.';
+                if (!$employee) {
+                    throw new RuntimeException(
+                        'Medewerker niet gevonden.'
+                    );
+                }
+
+                $payoutDate = $request['start_date'];
+                $payoutHours = round((float)$request['hours'], 2);
+
+                if (
+                    !valid_date($payoutDate) ||
+                    $payoutHours <= 0
+                ) {
+                    throw new RuntimeException(
+                        'De uitbetalingsaanvraag bevat ongeldige gegevens.'
+                    );
+                }
+
+                // Saldo opnieuw controleren op het moment van goedkeuren.
+                $maximumPayout = maximum_payout_hours(
+                    $employeeId,
+                    $payoutDate,
+                    $employee
+                );
+
+                if ($payoutHours > $maximumPayout) {
+                    throw new RuntimeException(
+                        'Onvoldoende verlofsaldo om deze uitbetaling goed te keuren. '
+                        . 'Er kan maximaal '
+                        . number_format($maximumPayout, 2, ',', '.')
+                        . ' uur worden uitbetaald.'
+                    );
+                }
+
+                // Definitieve uitbetaling opslaan.
+                $insert = $pdo->prepare(
+                    'INSERT INTO leave_payouts
+                        (user_id, payout_date, hours, note)
+                     VALUES (?, ?, ?, ?)'
+                );
+
+                $insert->execute([
+                    $employeeId,
+                    $payoutDate,
+                    $payoutHours,
+                    $request['note']
+                ]);
+
+                // Aanvraag goedkeuren. Geen kalenderboeking aanmaken.
+                $update = $pdo->prepare(
+                    "UPDATE leave_requests
+                     SET status = 'approved',
+                         reviewed_at = NOW(),
+                         reviewed_by = ?
+                     WHERE id = ?"
+                );
+
+                $update->execute([
+                    $user['id'],
+                    $requestId
+                ]);
+
+                $title = 'Uitbetalingsaanvraag goedgekeurd';
+
+                $message = 'Je aanvraag om '
+                    . number_format($payoutHours, 2, ',', '.')
+                    . ' uur te laten uitbetalen is goedgekeurd.';
+
+            } else {
+
+                /*
+                |--------------------------------------------------------------------------
+                | Gewone verlof- of afspraakaanvraag goedkeuren
+                |--------------------------------------------------------------------------
+                */
+
+                $insert = $pdo->prepare(
+                    'INSERT INTO leave_entries (
+                        user_id,
+                        start_date,
+                        end_date,
+                        start_time,
+                        end_time,
+                        hours,
+                        calculation_mode,
+                        booking_type,
+                        note
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                );
+
+                $insert->execute([
+                    $employeeId,
+                    $request['start_date'],
+                    $request['end_date'],
+                    $request['start_time'],
+                    $request['end_time'],
+                    $request['hours'],
+                    $request['calculation_mode'],
+                    $request['booking_type'],
+                    $request['note']
+                ]);
+
+                $entryId = (int)$pdo->lastInsertId();
+
+                $update = $pdo->prepare(
+                    "UPDATE leave_requests
+                     SET status = 'approved',
+                         entry_id = ?,
+                         reviewed_at = NOW(),
+                         reviewed_by = ?
+                     WHERE id = ?"
+                );
+
+                $update->execute([
+                    $entryId,
+                    $user['id'],
+                    $requestId
+                ]);
+
+                $title = 'Aanvraag goedgekeurd';
+
+                $message = 'Je aanvraag voor '
+                    . $request['start_date']
+                    . ' is goedgekeurd.';
+            }
+
         } else {
+
+            /*
+            |--------------------------------------------------------------------------
+            | Aanvraag afwijzen
+            |--------------------------------------------------------------------------
+            */
+
             $update = $pdo->prepare(
                 "UPDATE leave_requests
                  SET status = 'rejected',
@@ -1416,11 +1554,26 @@ if (in_array($action, ['approve_request', 'reject_request'], true)) {
                 $requestId
             ]);
 
-            $title = 'Aanvraag afgewezen';
-            $message = 'Je aanvraag voor ' .
-                $request['start_date'] .
-                ' is afgewezen.';
+            if ($request['booking_type'] === 'payout') {
+                $title = 'Uitbetalingsaanvraag afgewezen';
+
+                $message = 'Je aanvraag om '
+                    . number_format((float)$request['hours'], 2, ',', '.')
+                    . ' uur te laten uitbetalen is afgewezen.';
+            } else {
+                $title = 'Aanvraag afgewezen';
+
+                $message = 'Je aanvraag voor '
+                    . $request['start_date']
+                    . ' is afgewezen.';
+            }
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Medewerker informeren
+        |--------------------------------------------------------------------------
+        */
 
         $notification = $pdo->prepare(
             'INSERT INTO notifications (
@@ -1446,7 +1599,10 @@ if (in_array($action, ['approve_request', 'reject_request'], true)) {
 
         $pdo->commit();
 
-        if ($action === 'approve_request') {
+        if (
+            $action === 'approve_request' ||
+            $request['booking_type'] === 'payout'
+        ) {
             refresh_carryover_notification($employeeId);
         }
 
@@ -1455,10 +1611,12 @@ if (in_array($action, ['approve_request', 'reject_request'], true)) {
             'success' => true,
             'status' => $action === 'approve_request'
                 ? 'approved'
-                : 'rejected'
+                : 'rejected',
+            'booking_type' => $request['booking_type']
         ], JSON_UNESCAPED_UNICODE);
 
         exit;
+
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
@@ -1490,12 +1648,18 @@ if ($action === 'mark_notifications_read') {
 
 /*
 |--------------------------------------------------------------------------
-| Uitbetaling opslaan
+| Uitbetaling opslaan of aanvragen
 |--------------------------------------------------------------------------
 */
 
 if ($action === 'save_payout') {
+
     $targetUser = get_target_user($user, $input);
+
+    // Medewerkers mogen alleen voor zichzelf een aanvraag indienen.
+    if ($user['role'] !== 'admin') {
+        $targetUser = (int)$user['id'];
+    }
 
     $payoutDate = (string)($input['payout_date'] ?? '');
 
@@ -1531,28 +1695,74 @@ if ($action === 'save_payout') {
         json_error('Medewerker niet gevonden.');
     }
 
-    $payoutYear = (int)substr($payoutDate, 0, 4);
-
-    $balance = calculate_employee_balance(
+    // Controleer of er voldoende saldo is.
+    $maximumPayout = maximum_payout_hours(
         $targetUser,
-        $payoutYear,
+        $payoutDate,
         $target
     );
 
-    $maximumPayout = $balance['remaining'];
-
-    if ($payoutDate < $payoutYear . '-04-01') {
-        $maximumPayout += $balance['excess_remaining'];
-    }
-
     if ($hours > $maximumPayout) {
         json_error(
-            'Er is onvoldoende verlofsaldo. ' .
-            'Je kunt maximaal ' .
-            number_format(max(0, $maximumPayout), 2, ',', '.') .
-            ' uur uitbetalen.'
+            'Er is onvoldoende verlofsaldo. '
+            . 'Je kunt maximaal '
+            . number_format($maximumPayout, 2, ',', '.')
+            . ' uur uitbetalen.'
         );
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Medewerker: aanvraag aanmaken
+    |--------------------------------------------------------------------------
+    */
+
+    if ($user['role'] !== 'admin') {
+
+        $stmt = db()->prepare(
+            "INSERT INTO leave_requests (
+                user_id,
+                start_date,
+                end_date,
+                start_time,
+                end_time,
+                hours,
+                calculation_mode,
+                booking_type,
+                note,
+                status
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
+        );
+
+        $stmt->execute([
+            $targetUser,
+            $payoutDate,
+            $payoutDate,
+            null,
+            null,
+            $hours,
+            'manual',
+            'payout',
+            mb_substr($note, 0, 255)
+        ]);
+
+        echo json_encode([
+            'ok' => true,
+            'success' => true,
+            'pending' => true,
+            'message' => 'Je uitbetalingsaanvraag is ingediend en wacht op goedkeuring.',
+            'hours' => $hours,
+            'booking_type' => 'payout'
+        ], JSON_UNESCAPED_UNICODE);
+
+        exit;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Admin: rechtstreeks definitief registreren
+    |--------------------------------------------------------------------------
+    */
 
     db()->prepare(
         'INSERT INTO leave_payouts
@@ -1569,7 +1779,10 @@ if ($action === 'save_payout') {
 
     echo json_encode([
         'ok' => true,
-        'hours' => $hours
+        'success' => true,
+        'pending' => false,
+        'hours' => $hours,
+        'booking_type' => 'payout'
     ], JSON_UNESCAPED_UNICODE);
 
     exit;
@@ -1871,8 +2084,8 @@ if ($action === 'save') {
             $endTime > $workEndTime
         ) {
             json_error(
-                'De tijden moeten binnen je normale werktijden vallen: ' .
-                $workStartTime . ' tot ' . $workEndTime . '.'
+                'De tijden moeten binnen je normale werktijden vallen: '
+                . $workStartTime . ' tot ' . $workEndTime . '.'
             );
         }
     }
@@ -1931,9 +2144,9 @@ if ($action === 'save') {
 
         if (!empty($holidayNames)) {
             json_error(
-                'Let op: deze periode bevat een feestdag. ' .
-                'Hier hoef je geen verlof voor aan te vragen. (' .
-                implode(', ', array_unique($holidayNames)) . ').'
+                'Let op: deze periode bevat een feestdag. '
+                . 'Hier hoef je geen verlof voor aan te vragen. ('
+                . implode(', ', array_unique($holidayNames)) . ').'
             );
         }
     }

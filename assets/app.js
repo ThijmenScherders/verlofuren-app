@@ -1,5 +1,4 @@
 
-
 document.addEventListener('DOMContentLoaded', () => {
 
     /*
@@ -633,7 +632,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             try {
 
-                await request(C('apiUrl'), {
+                window.AppState.temp.saveData = await request(C('apiUrl'), {
 
                     method: 'POST',
 
@@ -650,6 +649,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.AppState.temp.payoutYear =
                     Number(E('payoutDateInput').value.slice(0, 4));
 
+                // Een medewerker heeft een aanvraag ingediend.
+                // De uitbetaling is nog niet definitief en verandert het saldo niet.
+
+                if (window.AppState.temp.saveData.pending) {
+
+                    alert(
+                        'Je verlofuitbetalingsaanvraag is succesvol ingediend!\n\n' +
+                        'De aanvraag staat nu in afwachting van goedkeuring door de beheerder.\n\n' +
+                        'Je verlofsaldo wordt pas aangepast nadat de aanvraag is goedgekeurd.'
+                    );
+
+                    await loadNotifications();
+
+                    return;
+
+                }
+
+                // Een directe uitbetaling door de beheerder is definitief.
+
                 await updateBalance(window.AppState.temp.payoutYear);
 
                 await loadPayoutHistory(window.AppState.currentBalanceYear);
@@ -657,6 +675,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (window.AppState.temp.payoutYear !== window.AppState.currentBalanceYear) {
                     await loadPayoutHistory(window.AppState.temp.payoutYear);
                 }
+
+                alert('De verlofuitbetaling is succesvol geregistreerd.');
 
             } catch (err) {
 

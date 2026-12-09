@@ -1,4 +1,5 @@
 
+
 <?php
 require_once __DIR__ . '/config.php';
 
@@ -23,12 +24,7 @@ $success = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
-    $requestId = filter_input(
-        INPUT_POST,
-        'request_id',
-        FILTER_VALIDATE_INT
-    );
-
+    $requestId = filter_input(INPUT_POST, 'request_id', FILTER_VALIDATE_INT);
     $action = $_POST['action'] ?? '';
 
     if (!$requestId || !in_array($action, ['approve', 'reject'], true)) {
@@ -54,48 +50,86 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             if ($request['status'] !== 'pending') {
-                throw new RuntimeException(
-                    'Deze aanvraag is al beoordeeld.'
-                );
+                throw new RuntimeException('Deze aanvraag is al beoordeeld.');
             }
 
             $employeeId = (int)$request['user_id'];
+            $isPayout = ($request['booking_type'] === 'payout');
 
             if ($action === 'approve') {
 
-                /*
-                |--------------------------------------------------------------------------
-                | Definitieve boeking aanmaken
-                |--------------------------------------------------------------------------
-                */
+                if ($isPayout) {
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Verlofuitbetaling definitief opslaan
+                    |--------------------------------------------------------------------------
+                    */
 
-                $insert = $pdo->prepare(
-                    'INSERT INTO leave_entries (
-                        user_id,
-                        start_date,
-                        end_date,
-                        start_time,
-                        end_time,
-                        hours,
-                        calculation_mode,
-                        booking_type,
-                        note
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
-                );
+                    $insert = $pdo->prepare(
+                        'INSERT INTO leave_payouts (
+                            user_id,
+                            payout_date,
+                            hours,
+                            note
+                        ) VALUES (?, ?, ?, ?)'
+                    );
 
-                $insert->execute([
-                    $employeeId,
-                    $request['start_date'],
-                    $request['end_date'],
-                    $request['start_time'],
-                    $request['end_time'],
-                    $request['hours'],
-                    $request['calculation_mode'],
-                    $request['booking_type'],
-                    $request['note']
-                ]);
+                    $insert->execute([
+                        $employeeId,
+                        $request['start_date'],
+                        $request['hours'],
+                        $request['note']
+                    ]);
 
-                $entryId = (int)$pdo->lastInsertId();
+                    // Een uitbetaling is geen kalenderboeking.
+                    $entryId = null;
+
+                    $title = 'Verlofuitbetaling goedgekeurd';
+                    $message = 'Je aanvraag voor een verlofuitbetaling van ' .
+                        number_format((float)$request['hours'], 2, ',', '.') .
+                        ' uur op ' . $request['start_date'] .
+                        ' is goedgekeurd.';
+
+                } else {
+                    /*
+                    |--------------------------------------------------------------------------
+                    | Gewone verlof- of afspraakboeking aanmaken
+                    |--------------------------------------------------------------------------
+                    */
+
+                    $insert = $pdo->prepare(
+                        'INSERT INTO leave_entries (
+                            user_id,
+                            start_date,
+                            end_date,
+                            start_time,
+                            end_time,
+                            hours,
+                            calculation_mode,
+                            booking_type,
+                            note
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                    );
+
+                    $insert->execute([
+                        $employeeId,
+                        $request['start_date'],
+                        $request['end_date'],
+                        $request['start_time'],
+                        $request['end_time'],
+                        $request['hours'],
+                        $request['calculation_mode'],
+                        $request['booking_type'],
+                        $request['note']
+                    ]);
+
+                    $entryId = (int)$pdo->lastInsertId();
+
+                    $title = 'Aanvraag goedgekeurd';
+                    $message = 'Je aanvraag voor ' .
+                        $request['start_date'] .
+                        ' is goedgekeurd.';
+                }
 
                 $update = $pdo->prepare(
                     "UPDATE leave_requests
@@ -112,13 +146,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $requestId
                 ]);
 
-                $title = 'Aanvraag goedgekeurd';
-                $message = 'Je aanvraag voor ' .
-                    $request['start_date'] .
-                    ' is goedgekeurd.';
-
             } else {
-
                 /*
                 |--------------------------------------------------------------------------
                 | Aanvraag afwijzen
@@ -138,10 +166,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $requestId
                 ]);
 
-                $title = 'Aanvraag afgewezen';
-                $message = 'Je aanvraag voor ' .
-                    $request['start_date'] .
-                    ' is afgewezen.';
+                $title = $isPayout
+                    ? 'Verlofuitbetaling afgewezen'
+                    : 'Aanvraag afgewezen';
+
+                $message = $isPayout
+                    ? 'Je aanvraag voor een verlofuitbetaling is afgewezen. Je verlofsaldo is niet aangepast.'
+                    : 'Je aanvraag voor ' . $request['start_date'] . ' is afgewezen.';
             }
 
             /*
@@ -239,6 +270,7 @@ function request_type_label($type)
         'doctor' => 'Dokter',
         'dentist' => 'Tandarts',
         'specialist' => 'Specialist',
+        'payout' => 'Verlofuitbetaling',
         default => ucfirst($type)
     };
 }
@@ -280,8 +312,6 @@ function request_date_label($date)
     <link rel="stylesheet" href="assets/style.css">
 
     <style>
-        /* Overzichtskaarten */
-
         .request-summary {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -322,8 +352,6 @@ function request_date_label($date)
         .request-summary-card.rejected {
             border-left: 4px solid #dc2626;
         }
-
-        /* Tabel en filters */
 
         .requests-section {
             background: #ffffff;
@@ -422,8 +450,6 @@ function request_date_label($date)
             color: #1e293b;
         }
 
-        /* Statuslabels */
-
         .request-status {
             display: inline-flex;
             align-items: center;
@@ -448,8 +474,6 @@ function request_date_label($date)
             background: #fee2e2;
             color: #991b1b;
         }
-
-        /* Actieknoppen */
 
         .request-actions {
             display: flex;
@@ -564,8 +588,8 @@ function request_date_label($date)
     <h1>Aanvragen beheren</h1>
 
     <p>
-        Bekijk hier alle verlof- en afspraakaanvragen van medewerkers.
-        Je kunt aanvragen goedkeuren of afwijzen.
+        Bekijk hier alle verlof-, afspraak- en uitbetalingsaanvragen
+        van medewerkers. Je kunt aanvragen goedkeuren of afwijzen.
     </p>
 
     <?php if ($error): ?>
@@ -579,8 +603,6 @@ function request_date_label($date)
             <?= e($success) ?>
         </div>
     <?php endif; ?>
-
-    <!-- Overzichtskaarten -->
 
     <div class="request-summary">
 
@@ -606,8 +628,6 @@ function request_date_label($date)
 
     </div>
 
-    <!-- Aanvragenoverzicht -->
-
     <section class="requests-section">
 
         <h2>Alle aanvragen</h2>
@@ -616,35 +636,19 @@ function request_date_label($date)
 
             <div class="request-filters">
 
-                <button
-                    type="button"
-                    class="request-filter active"
-                    data-filter="all"
-                >
+                <button type="button" class="request-filter active" data-filter="all">
                     Alles
                 </button>
 
-                <button
-                    type="button"
-                    class="request-filter"
-                    data-filter="pending"
-                >
+                <button type="button" class="request-filter" data-filter="pending">
                     In afwachting
                 </button>
 
-                <button
-                    type="button"
-                    class="request-filter"
-                    data-filter="approved"
-                >
+                <button type="button" class="request-filter" data-filter="approved">
                     Goedgekeurd
                 </button>
 
-                <button
-                    type="button"
-                    class="request-filter"
-                    data-filter="rejected"
-                >
+                <button type="button" class="request-filter" data-filter="rejected">
                     Afgewezen
                 </button>
 
@@ -689,9 +693,9 @@ function request_date_label($date)
 
                     <?php foreach ($requests as $request): ?>
 
-                        <tr
-                            data-status="<?= e($request['status']) ?>"
-                        >
+                        <?php $isPayout = ($request['booking_type'] === 'payout'); ?>
+
+                        <tr data-status="<?= e($request['status']) ?>">
 
                             <td>
                                 <span class="employee-name">
@@ -706,7 +710,7 @@ function request_date_label($date)
                             <td>
                                 <?= e(request_date_label($request['start_date'])) ?>
 
-                                <?php if ($request['end_date'] !== $request['start_date']): ?>
+                                <?php if (!$isPayout && $request['end_date'] !== $request['start_date']): ?>
                                     <br>
                                     <span style="color:#64748b;">
                                         t/m <?= e(request_date_label($request['end_date'])) ?>
@@ -715,7 +719,9 @@ function request_date_label($date)
                             </td>
 
                             <td>
-                                <?php if (!empty($request['start_time']) && !empty($request['end_time'])): ?>
+                                <?php if ($isPayout): ?>
+                                    -
+                                <?php elseif (!empty($request['start_time']) && !empty($request['end_time'])): ?>
                                     <?= e(substr($request['start_time'], 0, 5)) ?>
                                     -
                                     <?= e(substr($request['end_time'], 0, 5)) ?>
@@ -752,7 +758,6 @@ function request_date_label($date)
                                     <div class="request-actions">
 
                                         <form method="post">
-
                                             <input
                                                 type="hidden"
                                                 name="csrf"
@@ -770,15 +775,12 @@ function request_date_label($date)
                                                 type="submit"
                                                 name="action"
                                                 value="approve"
-                                                onclick="return confirm('Weet je zeker dat je deze aanvraag wilt goedkeuren?');"
                                             >
                                                 Goedkeuren
                                             </button>
-
                                         </form>
 
                                         <form method="post">
-
                                             <input
                                                 type="hidden"
                                                 name="csrf"
@@ -796,11 +798,9 @@ function request_date_label($date)
                                                 type="submit"
                                                 name="action"
                                                 value="reject"
-                                                onclick="return confirm('Weet je zeker dat je deze aanvraag wilt afwijzen?');"
                                             >
                                                 Afwijzen
                                             </button>
-
                                         </form>
 
                                     </div>
