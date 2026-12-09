@@ -1,17 +1,55 @@
 
 <?php
 
-
+// ==========================================
+// DATABASE-INSTELLINGEN
+// ==========================================
 
 const DB_HOST = '127.0.0.1';
 const DB_NAME = 'verlofuren';
 const DB_USER = 'root';
 const DB_PASS = '';
 
+
+// ==========================================
+// ALGEMENE APP-INSTELLINGEN
+// ==========================================
+
 const APP_NAME = 'Verlofuren';
 const REMEMBER_COOKIE = 'verlofuren_remember';
 
+// Standaard werktijden
+const APP_DEFAULT_START_TIME = '08:45';
+const APP_DEFAULT_END_TIME = '16:30';
+
+// Verlofuren
+const APP_ANNUAL_ALLOWANCE = 193.75;
+const APP_DEFAULT_LEAVE_DAY_HOURS = 7.75;
+
+// Tijd-voor-tijd
+const APP_DEFAULT_CREDIT_MINUTES = 15;
+const APP_MIN_CREDIT_MINUTES = 15;
+
+// Uitbetalingen
+const APP_MAX_PAYOUT_HOURS = 1000;
+
+// API
+const APP_API_URL = 'api.php';
+
+// Taal en kalender
+const APP_LOCALE = 'nl';
+const APP_DATE_LOCALE = 'nl-NL';
+const APP_WEEK_START = 1;
+const APP_CALENDAR_VIEW = 'dayGridMonth';
+const APP_CALENDAR_HEIGHT = 'auto';
+
+
+// ==========================================
+// SESSIE-INSTELLINGEN
+// ==========================================
+
 session_name('verlofuren_session');
+
 session_set_cookie_params([
     'lifetime' => 0,
     'path' => '/',
@@ -23,6 +61,11 @@ session_set_cookie_params([
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
+
+
+// ==========================================
+// DATABASEVERBINDING
+// ==========================================
 
 function db(): PDO {
     static $pdo = null;
@@ -40,6 +83,11 @@ function db(): PDO {
     return $pdo;
 }
 
+
+// ==========================================
+// VEILIGE HTML-UITVOER
+// ==========================================
+
 function e(?string $value): string {
     return htmlspecialchars(
         $value ?? '',
@@ -47,6 +95,11 @@ function e(?string $value): string {
         'UTF-8'
     );
 }
+
+
+// ==========================================
+// CSRF-BEVEILIGING
+// ==========================================
 
 function csrf_token(): string {
     if (empty($_SESSION['csrf'])) {
@@ -65,7 +118,13 @@ function verify_csrf(): void {
     }
 }
 
+
+// ==========================================
+// GEBRUIKER OPHALEN
+// ==========================================
+
 function current_user(): ?array {
+
     if (!empty($_SESSION['user_id'])) {
         $stmt = db()->prepare(
             'SELECT
@@ -154,6 +213,11 @@ function current_user(): ?array {
     return null;
 }
 
+
+// ==========================================
+// LOGINCONTROLE
+// ==========================================
+
 function require_login(): array {
     $user = current_user();
 
@@ -165,12 +229,22 @@ function require_login(): array {
     return $user;
 }
 
+
+// ==========================================
+// ADMINCONTROLE
+// ==========================================
+
 function require_admin(array $user): void {
     if (($user['role'] ?? '') !== 'admin') {
         http_response_code(403);
         exit('Je hebt geen toegang tot deze pagina.');
     }
 }
+
+
+// ==========================================
+// MELDINGEN
+// ==========================================
 
 function set_flash(string $message, string $type = 'success'): void {
     $_SESSION['flash'] = [
@@ -195,6 +269,11 @@ function flash_html(): string {
     return '<div class="alert ' . e($flash['type']) . '">' .
         e($flash['message']) . '</div>';
 }
+
+
+// ==========================================
+// UITLOGGEN
+// ==========================================
 
 function logout_user(): void {
     $userId = $_SESSION['user_id'] ?? null;

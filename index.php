@@ -12,7 +12,7 @@ $user = require_login();
 
 $currentYear = (int)date('Y');
 
-$annualAllowance = 193.75;
+$annualAllowance = APP_ANNUAL_ALLOWANCE;
 
 $yearStart = $currentYear . '-01-01';
 $nextYearStart = ($currentYear + 1) . '-01-01';
@@ -71,7 +71,7 @@ $bridgeDate = get_bridge_day($currentYear);
 $bridgeHours = (float)$user['leave_day_hours'];
 
 if ($bridgeHours <= 0) {
-    $bridgeHours = 7.75;
+    $bridgeHours = APP_DEFAULT_LEAVE_DAY_HOURS;
 }
 
 $bridgeCheck = db()->prepare(
@@ -158,7 +158,7 @@ $remaining = $annualAllowance
 $hoursPerDay = (float)$user['leave_day_hours'];
 
 if ($hoursPerDay <= 0) {
-    $hoursPerDay = 7.75;
+    $hoursPerDay = APP_DEFAULT_LEAVE_DAY_HOURS;
 }
 
 $availableDays = $totalAvailable / $hoursPerDay;
@@ -189,12 +189,12 @@ $roleLabel = $user['role'] === 'admin'
 ?>
 
 <!doctype html>
-<html lang="nl">
+<html lang="<?= e(APP_LOCALE) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
 
-    <title>Verlofuren</title>
+    <title><?= e(APP_NAME) ?></title>
 
     <link rel="stylesheet" href="assets/style.css">
 
@@ -212,7 +212,7 @@ $roleLabel = $user['role'] === 'admin'
 <header class="topbar">
     <a class="brand" href="index.php">
         <span class="brand-mark small-mark">V</span>
-        Verlofuren
+        <?= e(APP_NAME) ?>
     </a>
 
     <nav>
@@ -242,7 +242,7 @@ $roleLabel = $user['role'] === 'admin'
             aria-label="Meldingen bekijken"
             title="Meldingen"
         >
-           <span class="notification-bell">💡</span>
+            <span class="notification-bell">💡</span>
 
             <span
                 class="notification-badge hidden"
@@ -255,8 +255,8 @@ $roleLabel = $user['role'] === 'admin'
             <a href="admin.php">Aanvragen</a>
         <?php endif; ?>
 
-           <a href="export.php" class="button secondary">Export CSV</a>
-       <a href="logout.php" class="button secondary">Uitloggen</a>
+        <a href="export.php" class="button secondary">Export CSV</a>
+        <a href="logout.php" class="button secondary">Uitloggen</a>
     </nav>
 </header>
 
@@ -431,7 +431,7 @@ $roleLabel = $user['role'] === 'admin'
         Je jaarlijkse verlofrecht bedraagt
         <?= number_format($annualAllowance, 2, ',', '.') ?> uur.
         Het verlofsaldo en tijd-voor-tijdsaldo worden per kalenderjaar berekend.
-        Een volledige werkdag is 7,75 uur, van 08:45 tot 16:30.
+        Een volledige werkdag is <?= number_format(APP_DEFAULT_LEAVE_DAY_HOURS, 2, ',', '.') ?> uur, van <?= e(APP_DEFAULT_START_TIME) ?> tot <?= e(APP_DEFAULT_END_TIME) ?>.
         Feestdagen worden niet van de automatische berekening afgetrokken.
         De vrijdag na Hemelvaartsdag wordt automatisch als verplichte vrije dag meegerekend.
         Ziek, doktersafspraken, tandartsafspraken en specialistafspraken kosten geen verlofuren.
@@ -527,7 +527,7 @@ $roleLabel = $user['role'] === 'admin'
                 type="number"
                 id="payoutHours"
                 min="0.01"
-                max="1000"
+                max="<?= e((string)APP_MAX_PAYOUT_HOURS) ?>"
                 step="0.01"
                 placeholder="Bijvoorbeeld 8"
                 required
@@ -660,7 +660,7 @@ $roleLabel = $user['role'] === 'admin'
                     <input
                         type="time"
                         id="startTime"
-                        value="08:45"
+                        value="<?= e(APP_DEFAULT_START_TIME) ?>"
                         required
                     >
                 </label>
@@ -671,7 +671,7 @@ $roleLabel = $user['role'] === 'admin'
                     <input
                         type="time"
                         id="endTime"
-                        value="16:30"
+                        value="<?= e(APP_DEFAULT_END_TIME) ?>"
                         required
                     >
                 </label>
@@ -679,7 +679,7 @@ $roleLabel = $user['role'] === 'admin'
             </div>
 
             <p class="muted">
-                Normale werktijden: 08:45 tot 16:30 (7,75 uur).
+                Normale werktijden: <?= e(APP_DEFAULT_START_TIME) ?> tot <?= e(APP_DEFAULT_END_TIME) ?> (<?= number_format(APP_DEFAULT_LEAVE_DAY_HOURS, 2, ',', '.') ?> uur).
                 Je kunt de tijden per verlofboeking aanpassen.
                 Bij ziek, dokter, tandarts en specialist worden geen verlofuren berekend.
             </p>
@@ -707,7 +707,7 @@ $roleLabel = $user['role'] === 'admin'
                     type="number"
                     id="hours"
                     min="0"
-                    max="1000"
+                    max="<?= e((string)APP_MAX_PAYOUT_HOURS) ?>"
                     step="0.01"
                     value="1"
                 >
@@ -729,7 +729,7 @@ $roleLabel = $user['role'] === 'admin'
                 <input
                     type="number"
                     id="creditMinutes"
-                    min="15"
+                    min="<?= e((string)APP_MIN_CREDIT_MINUTES) ?>"
                     step="1"
                     placeholder="Bijvoorbeeld 45"
                 >
@@ -789,10 +789,32 @@ $roleLabel = $user['role'] === 'admin'
 window.APP_CONFIG = {
     csrf: <?= json_encode($csrf) ?>,
     isAdmin: <?= json_encode($user['role'] === 'admin') ?>,
-    currentUserId: <?= json_encode((int)$user['id']) ?>
+    currentUserId: <?= json_encode((int)$user['id']) ?>,
+
+    apiUrl: <?= json_encode(APP_API_URL) ?>,
+    appName: <?= json_encode(APP_NAME) ?>,
+
+    annualAllowance: <?= json_encode(APP_ANNUAL_ALLOWANCE) ?>,
+    defaultLeaveDayHours: <?= json_encode(APP_DEFAULT_LEAVE_DAY_HOURS) ?>,
+
+    defaultStartTime: <?= json_encode(APP_DEFAULT_START_TIME) ?>,
+    defaultEndTime: <?= json_encode(APP_DEFAULT_END_TIME) ?>,
+
+    defaultCreditMinutes: <?= json_encode(APP_DEFAULT_CREDIT_MINUTES) ?>,
+    minCreditMinutes: <?= json_encode(APP_MIN_CREDIT_MINUTES) ?>,
+    maxPayoutHours: <?= json_encode(APP_MAX_PAYOUT_HOURS) ?>,
+
+    locale: <?= json_encode(APP_LOCALE) ?>,
+    dateLocale: <?= json_encode(APP_DATE_LOCALE) ?>,
+    weekStart: <?= json_encode(APP_WEEK_START) ?>,
+    calendarView: <?= json_encode(APP_CALENDAR_VIEW) ?>,
+    calendarHeight: <?= json_encode(APP_CALENDAR_HEIGHT) ?>
 };
 </script>
 
+<!-- Eerst de HTML-elementen laden, daarna de werking van de app. -->
+<script src="assets/elements.js"></script>
 <script src="assets/app.js"></script>
+
 </body>
 </html>

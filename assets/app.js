@@ -1,88 +1,73 @@
 
+
 document.addEventListener('DOMContentLoaded', () => {
 
-    const calendarEl = document.getElementById('calendar');
+    /*
+    |--------------------------------------------------------------------------
+    | Centrale app-instellingen
+    |--------------------------------------------------------------------------
+    */
 
-    if (!calendarEl) return;
+    window.AppState = {
 
-    const dialog = document.getElementById('leaveDialog');
-    const form = document.getElementById('leaveForm');
-    const mode = document.getElementById('calculationMode');
-    const hoursWrap = document.getElementById('hoursWrap');
-    const calculationWrap = document.getElementById('calculationWrap');
-    const errorEl = document.getElementById('formError');
-    const deleteButton = document.getElementById('deleteLeave');
-    const entryType = document.getElementById('entryType');
-    const leaveFields = document.getElementById('leaveFields');
-    const creditFields = document.getElementById('creditFields');
-    const startDateInput = document.getElementById('startDate');
-    const endDateInput = document.getElementById('endDate');
-    const startTimeInput = document.getElementById('startTime');
-    const endTimeInput = document.getElementById('endTime');
-    const creditDateInput = document.getElementById('creditDate');
-    const creditMinutesInput = document.getElementById('creditMinutes');
+        c: window.APP_CONFIG,
+        e: window.APP_ELEMENTS,
 
-    // Elementen voor uitbetalingen.
-    const payoutDialog = document.getElementById('payoutDialog');
-    const payoutForm = document.getElementById('payoutForm');
-    const payoutHistory = document.getElementById('payoutHistory');
-    const payoutError = document.getElementById('payoutError');
-    const payoutDateInput = document.getElementById('payoutDate');
-    const payoutHoursInput = document.getElementById('payoutHours');
-    const payoutNoteInput = document.getElementById('payoutNote');
-    const payoutEmployeeInput = document.getElementById('payoutEmployeeId');
+        calendar: null,
+        currentBalanceYear: new Date().getFullYear(),
+        editingRequestId: null,
 
-    // Elementen voor meldingen.
-    const notificationButton =
-        document.getElementById('notificationButton');
-
-    const notificationBadge =
-        document.getElementById('notificationBadge');
-
-    const notificationDialog =
-        document.getElementById('notificationDialog');
-
-    const notificationList =
-        document.getElementById('notificationList');
-
-    const closeNotificationDialog =
-        document.getElementById('closeNotificationDialog');
-
-    let calendar;
-
-    let currentBalanceYear = new Date().getFullYear();
-
-    // Houdt bij of we een aanvraag aan het aanpassen zijn.
-    let editingRequestId = null;
-
-    const localDate = (date) => {
-
-        const d = new Date(date);
-
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        temp: {}
 
     };
 
-    const formatHours = (value) => {
+    if (!window.AppState.c || !window.AppState.e) {
+        console.error('APP_CONFIG of APP_ELEMENTS is niet geladen.');
+        return;
+    }
 
-        return Number(value).toLocaleString('nl-NL', {
+    if (!window.AppState.e.calendar) return;
+
+    /*
+    |--------------------------------------------------------------------------
+    | Hulpfuncties
+    |--------------------------------------------------------------------------
+    */
+
+    function E(name) {
+        return window.AppState.e[name];
+    }
+
+    function C(name) {
+        return window.AppState.c[name];
+    }
+
+    function localDate(date) {
+
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+    }
+
+    function formatHours(value) {
+
+        return Number(value).toLocaleString(C('dateLocale'), {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         });
 
-    };
+    }
 
     async function request(url, options = {}) {
 
-        const response = await fetch(url, options);
+        window.AppState.temp.response = await fetch(url, options);
 
-        const data = await response.json().catch(() => ({}));
+        window.AppState.temp.data = await window.AppState.temp.response.json().catch(() => ({}));
 
-        if (!response.ok) {
-            throw new Error(data.error || 'Er ging iets mis.');
+        if (!window.AppState.temp.response.ok) {
+            throw new Error(window.AppState.temp.data.error || 'Er ging iets mis.');
         }
 
-        return data;
+        return window.AppState.temp.data;
 
     }
 
@@ -96,81 +81,81 @@ document.addEventListener('DOMContentLoaded', () => {
 
         return new Promise((resolve) => {
 
-            const confirmDialog = document.createElement('dialog');
+            window.AppState.temp.confirmDialog = document.createElement('dialog');
 
-            confirmDialog.className = 'confirm-dialog';
+            window.AppState.temp.confirmDialog.className = 'confirm-dialog';
 
-            const heading = document.createElement('div');
-            heading.className = 'modal-heading';
+            window.AppState.temp.heading = document.createElement('div');
+            window.AppState.temp.heading.className = 'modal-heading';
 
-            const title = document.createElement('h2');
-            title.textContent = 'Weet je het zeker?';
+            window.AppState.temp.title = document.createElement('h2');
+            window.AppState.temp.title.textContent = 'Weet je het zeker?';
 
-            heading.appendChild(title);
+            window.AppState.temp.heading.appendChild(window.AppState.temp.title);
 
-            const text = document.createElement('p');
-            text.className = 'confirm-message';
-            text.textContent = message;
+            window.AppState.temp.message = document.createElement('p');
+            window.AppState.temp.message.className = 'confirm-message';
+            window.AppState.temp.message.textContent = message;
 
-            const actions = document.createElement('div');
-            actions.className = 'modal-actions';
+            window.AppState.temp.actions = document.createElement('div');
+            window.AppState.temp.actions.className = 'modal-actions';
 
-            const spacer = document.createElement('span');
-            spacer.className = 'spacer';
+            window.AppState.temp.spacer = document.createElement('span');
+            window.AppState.temp.spacer.className = 'spacer';
 
-            const cancelButton = document.createElement('button');
-            cancelButton.type = 'button';
-            cancelButton.className = 'button secondary';
-            cancelButton.textContent = 'Annuleren';
+            window.AppState.temp.cancelButton = document.createElement('button');
+            window.AppState.temp.cancelButton.type = 'button';
+            window.AppState.temp.cancelButton.className = 'button secondary';
+            window.AppState.temp.cancelButton.textContent = 'Annuleren';
 
-            const confirmButton = document.createElement('button');
-            confirmButton.type = 'button';
-            confirmButton.className = 'button confirm-delete-button';
-            confirmButton.textContent = 'Aanvraag verwijderen';
+            window.AppState.temp.confirmButton = document.createElement('button');
+            window.AppState.temp.confirmButton.type = 'button';
+            window.AppState.temp.confirmButton.className = 'button confirm-delete-button';
+            window.AppState.temp.confirmButton.textContent = 'Aanvraag verwijderen';
 
-            actions.append(
-                spacer,
-                cancelButton,
-                confirmButton
+            window.AppState.temp.actions.append(
+                window.AppState.temp.spacer,
+                window.AppState.temp.cancelButton,
+                window.AppState.temp.confirmButton
             );
 
-            confirmDialog.append(
-                heading,
-                text,
-                actions
+            window.AppState.temp.confirmDialog.append(
+                window.AppState.temp.heading,
+                window.AppState.temp.message,
+                window.AppState.temp.actions
             );
 
-            document.body.appendChild(confirmDialog);
+            document.body.appendChild(window.AppState.temp.confirmDialog);
 
-            let finished = false;
+            window.AppState.temp.finished = false;
 
-            const finish = (result) => {
+            window.AppState.temp.finish = (result) => {
 
-                if (finished) return;
+                if (window.AppState.temp.finished) return;
 
-                finished = true;
+                window.AppState.temp.finished = true;
 
-                confirmDialog.close();
-                confirmDialog.remove();
+                window.AppState.temp.confirmDialog.close();
+                window.AppState.temp.confirmDialog.remove();
 
                 resolve(result);
 
             };
 
-            cancelButton.addEventListener('click', () => {
-                finish(false);
+            window.AppState.temp.cancelButton.addEventListener('click', () => {
+                window.AppState.temp.finish(false);
             });
 
-            confirmButton.addEventListener('click', () => {
-                finish(true);
+            window.AppState.temp.confirmButton.addEventListener('click', () => {
+                window.AppState.temp.finish(true);
             });
 
-            confirmDialog.addEventListener('cancel', (event) => {
+            window.AppState.temp.confirmDialog.addEventListener('cancel', (event) => {
                 event.preventDefault();
-                finish(false);
+                window.AppState.temp.finish(false);
             });
 
-            confirmDialog.showModal();
+            window.AppState.temp.confirmDialog.showModal();
 
         });
 
@@ -184,9 +169,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateNotificationBadge(unreadCount) {
 
-        if (!notificationBadge) return;
+        if (!E('notificationBadge')) return;
 
-        notificationBadge.classList.toggle(
+        E('notificationBadge').classList.toggle(
             'hidden',
             Number(unreadCount) <= 0
         );
@@ -197,15 +182,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!dateValue) return '';
 
-        const date = new Date(
+        window.AppState.temp.notificationDate = new Date(
             dateValue.replace(' ', 'T')
         );
 
-        if (Number.isNaN(date.getTime())) {
+        if (Number.isNaN(window.AppState.temp.notificationDate.getTime())) {
             return dateValue;
         }
 
-        return date.toLocaleString('nl-NL', {
+        return window.AppState.temp.notificationDate.toLocaleString(C('dateLocale'), {
             day: '2-digit',
             month: '2-digit',
             year: 'numeric',
@@ -217,18 +202,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderNotifications(notifications) {
 
-        if (!notificationList) return;
+        if (!E('notificationList')) return;
 
-        notificationList.replaceChildren();
+        E('notificationList').replaceChildren();
 
         if (!notifications || notifications.length === 0) {
 
-            const emptyMessage = document.createElement('p');
+            window.AppState.temp.emptyMessage = document.createElement('p');
 
-            emptyMessage.className = 'muted';
-            emptyMessage.textContent = 'Je hebt momenteel geen meldingen.';
+            window.AppState.temp.emptyMessage.className = 'muted';
+            window.AppState.temp.emptyMessage.textContent = 'Je hebt momenteel geen meldingen.';
 
-            notificationList.appendChild(emptyMessage);
+            E('notificationList').appendChild(window.AppState.temp.emptyMessage);
 
             return;
 
@@ -236,35 +221,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
         notifications.forEach((notification) => {
 
-            const item = document.createElement('div');
+            window.AppState.temp.item = document.createElement('div');
 
-            item.className = 'notification-item';
+            window.AppState.temp.item.className = 'notification-item';
 
             if (!notification.read_at) {
-                item.classList.add('unread');
+                window.AppState.temp.item.classList.add('unread');
             }
 
-            const title = document.createElement('h3');
+            window.AppState.temp.title = document.createElement('h3');
+            window.AppState.temp.title.textContent = notification.title;
 
-            title.textContent = notification.title;
+            window.AppState.temp.message = document.createElement('p');
+            window.AppState.temp.message.textContent = notification.message;
 
-            const message = document.createElement('p');
+            window.AppState.temp.date = document.createElement('small');
+            window.AppState.temp.date.textContent = formatNotificationDate(notification.created_at);
 
-            message.textContent = notification.message;
-
-            const date = document.createElement('small');
-
-            date.textContent = formatNotificationDate(
-                notification.created_at
+            window.AppState.temp.item.append(
+                window.AppState.temp.title,
+                window.AppState.temp.message,
+                window.AppState.temp.date
             );
 
-            item.append(
-                title,
-                message,
-                date
-            );
-
-            notificationList.appendChild(item);
+            E('notificationList').appendChild(window.AppState.temp.item);
 
         });
 
@@ -272,17 +252,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadNotifications() {
 
-        if (!notificationButton || !notificationBadge) return;
+        if (!E('notificationButton') || !E('notificationBadge')) return;
 
         try {
 
-            const data = await request('api.php?notifications=1');
+            window.AppState.temp.notificationData = await request(
+                `${C('apiUrl')}?notifications=1`
+            );
 
-            const notifications = data.notifications || [];
+            renderNotifications(window.AppState.temp.notificationData.notifications || []);
 
-            renderNotifications(notifications);
-
-            updateNotificationBadge(data.unread_count || 0);
+            updateNotificationBadge(window.AppState.temp.notificationData.unread_count || 0);
 
         } catch (err) {
 
@@ -296,7 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
 
-            await request('api.php', {
+            await request(C('apiUrl'), {
 
                 method: 'POST',
 
@@ -307,8 +287,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify({
 
                     action: 'mark_notifications_read',
-
-                    csrf: window.APP_CONFIG.csrf
+                    csrf: C('csrf')
 
                 })
 
@@ -328,12 +307,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function openNotificationDialog() {
 
-        if (!notificationDialog) return;
+        if (!E('notificationDialog')) return;
 
-        notificationDialog.showModal();
+        E('notificationDialog').showModal();
 
-        if (notificationList) {
-            notificationList.textContent = 'Meldingen worden geladen...';
+        if (E('notificationList')) {
+            E('notificationList').textContent = 'Meldingen worden geladen...';
         }
 
         await loadNotifications();
@@ -342,20 +321,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     }
 
-    if (notificationButton && notificationDialog) {
+    if (E('notificationButton') && E('notificationDialog')) {
 
-        notificationButton.addEventListener(
+        E('notificationButton').addEventListener(
             'click',
             openNotificationDialog
         );
 
     }
 
-    if (closeNotificationDialog && notificationDialog) {
+    if (E('closeNotificationDialog') && E('notificationDialog')) {
 
-        closeNotificationDialog.addEventListener(
+        E('closeNotificationDialog').addEventListener(
             'click',
-            () => notificationDialog.close()
+            () => E('notificationDialog').close()
         );
 
     }
@@ -372,72 +351,49 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
 
-            const data = await request(
-                `api.php?balance_year=${encodeURIComponent(year)}`
+            window.AppState.temp.balanceData = await request(
+                `${C('apiUrl')}?balance_year=${encodeURIComponent(year)}`
             );
 
-            const availableHours = document.getElementById('availableHours');
-            const usedHours = document.getElementById('usedHours');
-            const remainingHours = document.getElementById('remainingHours');
-
-            const availableDays = document.getElementById('availableDays');
-            const usedDays = document.getElementById('usedDays');
-            const remainingDays = document.getElementById('remainingDays');
-
-            const remainingWrapper =
-                document.getElementById('remainingHoursWrapper');
-
             if (
-                !availableHours ||
-                !usedHours ||
-                !remainingHours ||
-                !availableDays ||
-                !usedDays ||
-                !remainingDays
+                !E('availableHours') ||
+                !E('usedHours') ||
+                !E('remainingHours') ||
+                !E('availableDays') ||
+                !E('usedDays') ||
+                !E('remainingDays')
             ) {
                 return;
             }
 
-            // Beschikbare uren ophalen uit de persoonlijke instellingen.
-            const totalAvailable = Number(data.total_available);
-
-            const used = Number(data.used);
-            const remaining = Number(data.remaining);
-            const hoursPerDay = Number(data.hours_per_day);
+            window.AppState.temp.totalAvailable = Number(window.AppState.temp.balanceData.total_available);
+            window.AppState.temp.used = Number(window.AppState.temp.balanceData.used);
+            window.AppState.temp.remaining = Number(window.AppState.temp.balanceData.remaining);
+            window.AppState.temp.hoursPerDay = Number(window.AppState.temp.balanceData.hours_per_day);
 
             if (
-                !Number.isFinite(totalAvailable) ||
-                !Number.isFinite(used) ||
-                !Number.isFinite(remaining) ||
-                !Number.isFinite(hoursPerDay) ||
-                hoursPerDay <= 0
+                !Number.isFinite(window.AppState.temp.totalAvailable) ||
+                !Number.isFinite(window.AppState.temp.used) ||
+                !Number.isFinite(window.AppState.temp.remaining) ||
+                !Number.isFinite(window.AppState.temp.hoursPerDay) ||
+                window.AppState.temp.hoursPerDay <= 0
             ) {
                 throw new Error('Ongeldige saldogegevens ontvangen.');
             }
 
-            availableHours.textContent =
-                formatHours(totalAvailable);
+            E('availableHours').textContent = formatHours(window.AppState.temp.totalAvailable);
+            E('usedHours').textContent = formatHours(window.AppState.temp.used);
+            E('remainingHours').textContent = formatHours(window.AppState.temp.remaining);
 
-            usedHours.textContent =
-                formatHours(used);
+            E('availableDays').textContent = formatHours(window.AppState.temp.totalAvailable / window.AppState.temp.hoursPerDay);
+            E('usedDays').textContent = formatHours(window.AppState.temp.used / window.AppState.temp.hoursPerDay);
+            E('remainingDays').textContent = formatHours(window.AppState.temp.remaining / window.AppState.temp.hoursPerDay);
 
-            remainingHours.textContent =
-                formatHours(remaining);
+            if (E('remainingHoursWrapper')) {
 
-            availableDays.textContent =
-                formatHours(totalAvailable / hoursPerDay);
-
-            usedDays.textContent =
-                formatHours(used / hoursPerDay);
-
-            remainingDays.textContent =
-                formatHours(remaining / hoursPerDay);
-
-            if (remainingWrapper) {
-
-                remainingWrapper.classList.toggle(
+                E('remainingHoursWrapper').classList.toggle(
                     'negative',
-                    remaining < 0
+                    window.AppState.temp.remaining < 0
                 );
 
             }
@@ -456,139 +412,117 @@ document.addEventListener('DOMContentLoaded', () => {
     |--------------------------------------------------------------------------
     */
 
-    async function loadPayoutHistory(year = currentBalanceYear) {
+    async function loadPayoutHistory(year = window.AppState.currentBalanceYear) {
 
-        if (!payoutHistory) return;
+        if (!E('payoutHistory')) return;
 
-        payoutHistory.textContent = 'Uitbetalingen worden geladen...';
+        E('payoutHistory').textContent = 'Uitbetalingen worden geladen...';
 
         try {
 
-            let url =
-                `api.php?payouts_year=${encodeURIComponent(year)}`;
+            window.AppState.temp.payoutUrl =
+                `${C('apiUrl')}?payouts_year=${encodeURIComponent(year)}`;
 
-            if (payoutEmployeeInput && payoutEmployeeInput.value) {
+            if (E('payoutEmployeeInput') && E('payoutEmployeeInput').value) {
 
-                url +=
-                    `&user_id=${encodeURIComponent(payoutEmployeeInput.value)}`;
+                window.AppState.temp.payoutUrl +=
+                    `&user_id=${encodeURIComponent(E('payoutEmployeeInput').value)}`;
 
             }
 
-            const data = await request(url);
+            window.AppState.temp.payoutData = await request(window.AppState.temp.payoutUrl);
 
-            const payouts = Array.isArray(data)
-                ? data
-                : (data.payouts || data.entries || []);
+            window.AppState.temp.payouts = Array.isArray(window.AppState.temp.payoutData)
+                ? window.AppState.temp.payoutData
+                : (window.AppState.temp.payoutData.payouts || window.AppState.temp.payoutData.entries || []);
 
-            payoutHistory.replaceChildren();
+            E('payoutHistory').replaceChildren();
 
-            if (payouts.length === 0) {
+            if (window.AppState.temp.payouts.length === 0) {
 
-                const emptyMessage = document.createElement('p');
+                window.AppState.temp.emptyMessage = document.createElement('p');
 
-                emptyMessage.className = 'muted';
-                emptyMessage.textContent =
+                window.AppState.temp.emptyMessage.className = 'muted';
+                window.AppState.temp.emptyMessage.textContent =
                     `Er zijn nog geen uitbetalingen geregistreerd voor ${year}.`;
 
-                payoutHistory.appendChild(emptyMessage);
+                E('payoutHistory').appendChild(window.AppState.temp.emptyMessage);
 
                 return;
 
             }
 
-            const table = document.createElement('table');
-            table.className = 'payout-table';
+            window.AppState.temp.table = document.createElement('table');
+            window.AppState.temp.table.className = 'payout-table';
 
-            const thead = document.createElement('thead');
-            const headerRow = document.createElement('tr');
+            window.AppState.temp.thead = document.createElement('thead');
+            window.AppState.temp.headerRow = document.createElement('tr');
 
-            const headers = [
-                'Datum',
-                'Medewerker',
-                'Aantal uren',
-                'Opmerking',
-                'Actie'
-            ];
+            ['Datum', 'Medewerker', 'Aantal uren', 'Opmerking', 'Actie'].forEach((header) => {
 
-            headers.forEach((header) => {
+                window.AppState.temp.th = document.createElement('th');
+                window.AppState.temp.th.textContent = header;
 
-                const th = document.createElement('th');
-
-                th.textContent = header;
-
-                headerRow.appendChild(th);
+                window.AppState.temp.headerRow.appendChild(window.AppState.temp.th);
 
             });
 
-            thead.appendChild(headerRow);
-            table.appendChild(thead);
+            window.AppState.temp.thead.appendChild(window.AppState.temp.headerRow);
+            window.AppState.temp.table.appendChild(window.AppState.temp.thead);
 
-            const tbody = document.createElement('tbody');
+            window.AppState.temp.tbody = document.createElement('tbody');
 
-            payouts.forEach((payout) => {
+            window.AppState.temp.payouts.forEach((payout) => {
 
-                const row = document.createElement('tr');
+                window.AppState.temp.row = document.createElement('tr');
 
-                const dateCell = document.createElement('td');
-                const employeeCell = document.createElement('td');
-                const hoursCell = document.createElement('td');
-                const noteCell = document.createElement('td');
-                const actionCell = document.createElement('td');
+                window.AppState.temp.dateCell = document.createElement('td');
+                window.AppState.temp.employeeCell = document.createElement('td');
+                window.AppState.temp.hoursCell = document.createElement('td');
+                window.AppState.temp.noteCell = document.createElement('td');
+                window.AppState.temp.actionCell = document.createElement('td');
 
-                const date = new Date(
-                    `${payout.payout_date}T00:00:00`
-                );
+                window.AppState.temp.date = new Date(`${payout.payout_date}T00:00:00`);
 
-                dateCell.textContent = Number.isNaN(date.getTime())
+                window.AppState.temp.dateCell.textContent = Number.isNaN(window.AppState.temp.date.getTime())
                     ? payout.payout_date
-                    : date.toLocaleDateString('nl-NL');
+                    : window.AppState.temp.date.toLocaleDateString(C('dateLocale'));
 
-                employeeCell.textContent =
-                    payout.name || 'Medewerker';
+                window.AppState.temp.employeeCell.textContent = payout.name || 'Medewerker';
+                window.AppState.temp.hoursCell.textContent = `${formatHours(payout.hours)} uur`;
+                window.AppState.temp.noteCell.textContent = payout.note || '—';
 
-                hoursCell.textContent =
-                    `${formatHours(payout.hours)} uur`;
+                window.AppState.temp.deletePayoutButton = document.createElement('button');
+                window.AppState.temp.deletePayoutButton.type = 'button';
+                window.AppState.temp.deletePayoutButton.className = 'button secondary payout-delete-button';
+                window.AppState.temp.deletePayoutButton.textContent = 'Verwijderen';
 
-                noteCell.textContent =
-                    payout.note || '—';
-
-                const deletePayoutButton =
-                    document.createElement('button');
-
-                deletePayoutButton.type = 'button';
-                deletePayoutButton.className =
-                    'button secondary payout-delete-button';
-
-                deletePayoutButton.textContent = 'Verwijderen';
-
-                deletePayoutButton.addEventListener('click', () => {
-
+                window.AppState.temp.deletePayoutButton.addEventListener('click', () => {
                     deletePayout(payout.id);
-
                 });
 
-                actionCell.appendChild(deletePayoutButton);
+                window.AppState.temp.actionCell.appendChild(window.AppState.temp.deletePayoutButton);
 
-                row.append(
-                    dateCell,
-                    employeeCell,
-                    hoursCell,
-                    noteCell,
-                    actionCell
+                window.AppState.temp.row.append(
+                    window.AppState.temp.dateCell,
+                    window.AppState.temp.employeeCell,
+                    window.AppState.temp.hoursCell,
+                    window.AppState.temp.noteCell,
+                    window.AppState.temp.actionCell
                 );
 
-                tbody.appendChild(row);
+                window.AppState.temp.tbody.appendChild(window.AppState.temp.row);
 
             });
 
-            table.appendChild(tbody);
-            payoutHistory.appendChild(table);
+            window.AppState.temp.table.appendChild(window.AppState.temp.tbody);
+            E('payoutHistory').appendChild(window.AppState.temp.table);
 
         } catch (err) {
 
             console.error('Uitbetalingen ophalen mislukt:', err);
 
-            payoutHistory.textContent =
+            E('payoutHistory').textContent =
                 `Uitbetalingen konden niet worden opgehaald: ${err.message}`;
 
         }
@@ -603,7 +537,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
 
-            await request('api.php', {
+            await request(C('apiUrl'), {
 
                 method: 'POST',
 
@@ -614,18 +548,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify({
 
                     action: 'delete_payout',
-
                     id: id,
-
-                    csrf: window.APP_CONFIG.csrf
+                    csrf: C('csrf')
 
                 })
 
             });
 
-            await updateBalance(currentBalanceYear);
+            await updateBalance(window.AppState.currentBalanceYear);
 
-            await loadPayoutHistory(currentBalanceYear);
+            await loadPayoutHistory(window.AppState.currentBalanceYear);
 
         } catch (err) {
 
@@ -637,71 +569,71 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function openPayoutDialog() {
 
-        if (!payoutDialog || !payoutForm) return;
+        if (!E('payoutDialog') || !E('payoutForm')) return;
 
-        payoutForm.reset();
+        E('payoutForm').reset();
 
-        payoutDateInput.value = localDate(new Date());
+        E('payoutDateInput').value = localDate(new Date());
 
-        if (payoutEmployeeInput && !window.APP_CONFIG.isAdmin) {
-            payoutEmployeeInput.value = window.APP_CONFIG.currentUserId;
+        if (E('payoutEmployeeInput') && !C('isAdmin')) {
+            E('payoutEmployeeInput').value = C('currentUserId');
         }
 
-        payoutError.textContent = '';
+        E('payoutError').textContent = '';
 
-        payoutDialog.showModal();
+        E('payoutDialog').showModal();
 
     }
 
-    if (payoutForm) {
+    if (E('payoutForm')) {
 
-        payoutForm.addEventListener('submit', async (event) => {
+        E('payoutForm').addEventListener('submit', async (event) => {
 
             event.preventDefault();
 
-            payoutError.textContent = '';
+            E('payoutError').textContent = '';
 
-            const hours = Number(payoutHoursInput.value);
+            window.AppState.temp.payoutHours = Number(E('payoutHoursInput').value);
 
-            if (!payoutDateInput.value) {
+            if (!E('payoutDateInput').value) {
 
-                payoutError.textContent =
+                E('payoutError').textContent =
                     'Vul een datum in voor de uitbetaling.';
 
                 return;
 
             }
 
-            if (!Number.isFinite(hours) || hours <= 0 || hours > 1000) {
+            if (
+                !Number.isFinite(window.AppState.temp.payoutHours) ||
+                window.AppState.temp.payoutHours <= 0 ||
+                window.AppState.temp.payoutHours > C('maxPayoutHours')
+            ) {
 
-                payoutError.textContent =
+                E('payoutError').textContent =
                     'Vul een geldig aantal uren in.';
 
                 return;
 
             }
 
-            const payload = {
+            window.AppState.temp.payload = {
 
                 action: 'save_payout',
-
-                csrf: window.APP_CONFIG.csrf,
-
-                payout_date: payoutDateInput.value,
-
-                hours: hours,
-
-                note: payoutNoteInput.value
+                csrf: C('csrf'),
+                payout_date: E('payoutDateInput').value,
+                hours: window.AppState.temp.payoutHours,
+                note: E('payoutNoteInput').value
 
             };
 
-            if (payoutEmployeeInput) {
-                payload.user_id = Number(payoutEmployeeInput.value);
+            if (E('payoutEmployeeInput')) {
+                window.AppState.temp.payload.user_id = Number(E('payoutEmployeeInput').value);
             }
 
             try {
 
-                await request('api.php', {
+                await request(C('apiUrl'), {
 
                     method: 'POST',
 
@@ -709,28 +641,26 @@ document.addEventListener('DOMContentLoaded', () => {
                         'Content-Type': 'application/json'
                     },
 
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify(window.AppState.temp.payload)
 
                 });
 
-                payoutDialog.close();
+                E('payoutDialog').close();
 
-                const payoutYear =
-                    Number(payoutDateInput.value.slice(0, 4));
+                window.AppState.temp.payoutYear =
+                    Number(E('payoutDateInput').value.slice(0, 4));
 
-                await updateBalance(payoutYear);
+                await updateBalance(window.AppState.temp.payoutYear);
 
-                await loadPayoutHistory(currentBalanceYear);
+                await loadPayoutHistory(window.AppState.currentBalanceYear);
 
-                if (payoutYear !== currentBalanceYear) {
-
-                    await loadPayoutHistory(payoutYear);
-
+                if (window.AppState.temp.payoutYear !== window.AppState.currentBalanceYear) {
+                    await loadPayoutHistory(window.AppState.temp.payoutYear);
                 }
 
             } catch (err) {
 
-                payoutError.textContent = err.message;
+                E('payoutError').textContent = err.message;
 
             }
 
@@ -744,46 +674,49 @@ document.addEventListener('DOMContentLoaded', () => {
     |--------------------------------------------------------------------------
     */
 
-    const setEntryTypeUI = () => {
+    function setEntryTypeUI() {
 
-        const type = entryType.value;
+        window.AppState.temp.type = E('entryType').value;
 
-        const isCredit = type === 'time_credit';
-        const isSick = type === 'sick';
+        window.AppState.temp.isCredit = window.AppState.temp.type === 'time_credit';
+        window.AppState.temp.isSick = window.AppState.temp.type === 'sick';
 
-        const isAppointment = [
+        window.AppState.temp.isAppointment = [
             'doctor',
             'dentist',
             'specialist'
-        ].includes(type);
+        ].includes(window.AppState.temp.type);
 
-        const isNonLeave = isCredit || isSick || isAppointment;
+        window.AppState.temp.isNonLeave =
+            window.AppState.temp.isCredit ||
+            window.AppState.temp.isSick ||
+            window.AppState.temp.isAppointment;
 
-        leaveFields.classList.toggle('hidden', isCredit);
-        creditFields.classList.toggle('hidden', !isCredit);
+        E('leaveFields').classList.toggle('hidden', window.AppState.temp.isCredit);
+        E('creditFields').classList.toggle('hidden', !window.AppState.temp.isCredit);
 
-        startDateInput.required = !isCredit;
-        endDateInput.required = !isCredit;
-        startTimeInput.required = !isCredit;
-        endTimeInput.required = !isCredit;
+        E('startDateInput').required = !window.AppState.temp.isCredit;
+        E('endDateInput').required = !window.AppState.temp.isCredit;
+        E('startTimeInput').required = !window.AppState.temp.isCredit;
+        E('endTimeInput').required = !window.AppState.temp.isCredit;
 
-        creditDateInput.required = isCredit;
-        creditMinutesInput.required = isCredit;
+        E('creditDateInput').required = window.AppState.temp.isCredit;
+        E('creditMinutesInput').required = window.AppState.temp.isCredit;
 
-        calculationWrap.classList.toggle('hidden', isNonLeave);
+        E('calculationWrap').classList.toggle('hidden', window.AppState.temp.isNonLeave);
 
-        if (isNonLeave) {
-            mode.value = 'automatic';
+        if (window.AppState.temp.isNonLeave) {
+            E('mode').value = 'automatic';
         }
 
-        mode.disabled = isNonLeave;
+        E('mode').disabled = window.AppState.temp.isNonLeave;
 
-        hoursWrap.classList.toggle(
+        E('hoursWrap').classList.toggle(
             'hidden',
-            isNonLeave || mode.value !== 'manual'
+            window.AppState.temp.isNonLeave || E('mode').value !== 'manual'
         );
 
-        const titles = {
+        window.AppState.temp.titles = {
             leave: 'Verlof aanvragen',
             sick: 'Ziekte registreren',
             time_credit: 'Tijd-voor-tijd toevoegen',
@@ -792,157 +725,155 @@ document.addEventListener('DOMContentLoaded', () => {
             specialist: 'Specialistafspraak aanvragen'
         };
 
-        document.getElementById('dialogTitle').textContent =
-            titles[type] || 'Boeking toevoegen';
+        E('dialogTitle').textContent =
+            window.AppState.temp.titles[window.AppState.temp.type] || 'Boeking toevoegen';
 
-    };
+    }
 
-    const setModeUI = () => {
+    function setModeUI() {
 
-        const isNonLeave = [
+        window.AppState.temp.isNonLeave = [
             'sick',
             'doctor',
             'dentist',
             'specialist'
-        ].includes(entryType.value);
+        ].includes(E('entryType').value);
 
-        hoursWrap.classList.toggle(
+        E('hoursWrap').classList.toggle(
             'hidden',
-            isNonLeave || mode.value !== 'manual'
+            window.AppState.temp.isNonLeave || E('mode').value !== 'manual'
         );
 
-    };
+    }
 
-    entryType.addEventListener('change', setEntryTypeUI);
-    mode.addEventListener('change', setModeUI);
+    E('entryType').addEventListener('change', setEntryTypeUI);
+    E('mode').addEventListener('change', setModeUI);
 
     // Nieuwe boeking openen.
     function openNew(start, end) {
 
-        editingRequestId = null;
+        window.AppState.editingRequestId = null;
 
-        form.reset();
+        E('form').reset();
 
-        document.getElementById('leaveId').value = '';
+        E('leaveId').value = '';
 
-        entryType.value = 'leave';
+        E('entryType').value = 'leave';
 
-        const today = localDate(new Date());
+        window.AppState.temp.today = localDate(new Date());
 
-        startDateInput.value = start || today;
-        endDateInput.value = end || start || today;
+        E('startDateInput').value = start || window.AppState.temp.today;
+        E('endDateInput').value = end || start || window.AppState.temp.today;
 
-        creditDateInput.value = start || today;
+        E('creditDateInput').value = start || window.AppState.temp.today;
 
-        startTimeInput.value = '08:45';
-        endTimeInput.value = '16:30';
+        E('startTimeInput').value = C('defaultStartTime');
+        E('endTimeInput').value = C('defaultEndTime');
 
-        creditMinutesInput.value = 15;
+        E('creditMinutesInput').value = C('defaultCreditMinutes');
 
-        const employee = document.getElementById('employeeId');
-
-        if (employee && !window.APP_CONFIG.isAdmin) {
-            employee.value = window.APP_CONFIG.currentUserId;
+        if (E('employeeId') && !C('isAdmin')) {
+            E('employeeId').value = C('currentUserId');
         }
 
-        mode.value = 'automatic';
+        E('mode').value = 'automatic';
 
         setModeUI();
         setEntryTypeUI();
 
-        errorEl.textContent = '';
+        E('errorEl').textContent = '';
 
-        deleteButton.textContent = 'Boeking verwijderen';
-        deleteButton.classList.add('hidden');
+        E('deleteButton').textContent = 'Boeking verwijderen';
+        E('deleteButton').classList.add('hidden');
 
-        dialog.showModal();
+        E('dialog').showModal();
 
     }
 
     // Bestaande boeking of aanvraag aanpassen.
     function openEdit(event) {
 
-        const p = event.extendedProps || {};
+        window.AppState.temp.eventProps = event.extendedProps || {};
 
-        if (p.holiday) return;
+        if (window.AppState.temp.eventProps.holiday) return;
 
-        const isPendingRequest =
-            p.pending_request || p.request_status === 'pending';
+        window.AppState.temp.isPendingRequest =
+            window.AppState.temp.eventProps.pending_request ||
+            window.AppState.temp.eventProps.request_status === 'pending';
 
-        if (isPendingRequest) {
+        if (window.AppState.temp.isPendingRequest) {
 
-            if (window.APP_CONFIG.isAdmin) {
+            if (C('isAdmin')) {
                 return;
             }
 
-            editingRequestId = p.request_id;
+            window.AppState.editingRequestId = window.AppState.temp.eventProps.request_id;
 
         } else {
 
-            editingRequestId = null;
+            window.AppState.editingRequestId = null;
 
         }
 
-        form.reset();
+        E('form').reset();
 
-        document.getElementById('leaveId').value =
-            isPendingRequest ? '' : event.id;
+        E('leaveId').value =
+            window.AppState.temp.isPendingRequest ? '' : event.id;
 
-        if (p.entry_type === 'time_credit') {
+        if (window.AppState.temp.eventProps.entry_type === 'time_credit') {
 
-            entryType.value = 'time_credit';
+            E('entryType').value = 'time_credit';
 
-            creditDateInput.value = event.startStr.slice(0, 10);
+            E('creditDateInput').value = event.startStr.slice(0, 10);
 
-            creditMinutesInput.value = p.minutes || 15;
+            E('creditMinutesInput').value =
+                window.AppState.temp.eventProps.minutes || C('defaultCreditMinutes');
 
         } else {
 
-            entryType.value = [
+            E('entryType').value = [
                 'leave',
                 'sick',
                 'doctor',
                 'dentist',
                 'specialist'
-            ].includes(p.entry_type)
-                ? p.entry_type
+            ].includes(window.AppState.temp.eventProps.entry_type)
+                ? window.AppState.temp.eventProps.entry_type
                 : 'leave';
 
-            startDateInput.value = event.startStr.slice(0, 10);
+            E('startDateInput').value = event.startStr.slice(0, 10);
 
-            endDateInput.value = event.end
+            E('endDateInput').value = event.end
                 ? localDate(new Date(event.end.getTime() - 86400000))
                 : event.startStr.slice(0, 10);
 
-            startTimeInput.value = p.start_time
-                ? p.start_time.substring(0, 5)
-                : '08:45';
+            E('startTimeInput').value = window.AppState.temp.eventProps.start_time
+                ? window.AppState.temp.eventProps.start_time.substring(0, 5)
+                : C('defaultStartTime');
 
-            endTimeInput.value = p.end_time
-                ? p.end_time.substring(0, 5)
-                : '16:30';
+            E('endTimeInput').value = window.AppState.temp.eventProps.end_time
+                ? window.AppState.temp.eventProps.end_time.substring(0, 5)
+                : C('defaultEndTime');
 
-            mode.value = p.mode || 'automatic';
+            E('mode').value = window.AppState.temp.eventProps.mode || 'automatic';
 
-            document.getElementById('hours').value = p.hours || 0;
+            E('hours').value = window.AppState.temp.eventProps.hours || 0;
 
         }
 
-        document.getElementById('note').value = p.note || '';
+        E('note').value = window.AppState.temp.eventProps.note || '';
 
-        const employee = document.getElementById('employeeId');
-
-        if (employee && p.user_id) {
-            employee.value = p.user_id;
+        if (E('employeeId') && window.AppState.temp.eventProps.user_id) {
+            E('employeeId').value = window.AppState.temp.eventProps.user_id;
         }
 
         setModeUI();
         setEntryTypeUI();
 
-        errorEl.textContent = '';
+        E('errorEl').textContent = '';
 
-        const titles = {
-            leave: isPendingRequest ? 'Verlofaanvraag' : 'Verlof aanpassen',
+        window.AppState.temp.titles = {
+            leave: window.AppState.temp.isPendingRequest ? 'Verlofaanvraag' : 'Verlof aanpassen',
             sick: 'Ziekte aanpassen',
             time_credit: 'Tijd-voor-tijd aanpassen',
             doctor: 'Doktersafspraak',
@@ -950,23 +881,22 @@ document.addEventListener('DOMContentLoaded', () => {
             specialist: 'Specialistafspraak'
         };
 
-        document.getElementById('dialogTitle').textContent =
-            titles[p.entry_type] || 'Boeking aanpassen';
+        E('dialogTitle').textContent =
+            window.AppState.temp.titles[window.AppState.temp.eventProps.entry_type] || 'Boeking aanpassen';
 
-        // Een aanvraag in afwachting krijgt een eigen verwijderknop.
-        if (isPendingRequest) {
+        if (window.AppState.temp.isPendingRequest) {
 
-            deleteButton.textContent = 'Aanvraag verwijderen';
-            deleteButton.classList.remove('hidden');
+            E('deleteButton').textContent = 'Aanvraag verwijderen';
+            E('deleteButton').classList.remove('hidden');
 
         } else {
 
-            deleteButton.textContent = 'Boeking verwijderen';
-            deleteButton.classList.remove('hidden');
+            E('deleteButton').textContent = 'Boeking verwijderen';
+            E('deleteButton').classList.remove('hidden');
 
         }
 
-        dialog.showModal();
+        E('dialog').showModal();
 
     }
 
@@ -976,12 +906,12 @@ document.addEventListener('DOMContentLoaded', () => {
     |--------------------------------------------------------------------------
     */
 
-    calendar = new FullCalendar.Calendar(calendarEl, {
+    window.AppState.calendar = new FullCalendar.Calendar(E('calendar'), {
 
-        locale: 'nl',
-        firstDay: 1,
-        initialView: 'dayGridMonth',
-        height: 'auto',
+        locale: C('locale'),
+        firstDay: C('weekStart'),
+        initialView: C('calendarView'),
+        height: C('calendarHeight'),
 
         headerToolbar: {
             left: 'prev,next today',
@@ -1001,14 +931,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         datesSet: (info) => {
 
-            const selectedYear =
+            window.AppState.currentBalanceYear =
                 info.view.calendar.getDate().getFullYear();
 
-            currentBalanceYear = selectedYear;
+            updateBalance(window.AppState.currentBalanceYear);
 
-            updateBalance(selectedYear);
-
-            loadPayoutHistory(selectedYear);
+            loadPayoutHistory(window.AppState.currentBalanceYear);
 
         },
 
@@ -1016,11 +944,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             try {
 
-                const events = await request(
-                    `api.php?start=${encodeURIComponent(info.startStr.slice(0, 10))}&end=${encodeURIComponent(info.endStr.slice(0, 10))}`
-                );
-
-                success(events);
+                success(await request(
+                    `${C('apiUrl')}?start=${encodeURIComponent(info.startStr.slice(0, 10))}&end=${encodeURIComponent(info.endStr.slice(0, 10))}`
+                ));
 
             } catch (err) {
 
@@ -1032,16 +958,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         select: (info) => {
 
-            const end = new Date(info.end);
+            window.AppState.temp.end = new Date(info.end);
 
-            end.setDate(end.getDate() - 1);
+            window.AppState.temp.end.setDate(
+                window.AppState.temp.end.getDate() - 1
+            );
 
             openNew(
                 info.startStr.slice(0, 10),
-                localDate(end)
+                localDate(window.AppState.temp.end)
             );
 
-            calendar.unselect();
+            window.AppState.calendar.unselect();
 
         },
 
@@ -1051,16 +979,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         },
 
-        // Aanvragen en boekingen aanklikken.
         eventClick: (info) => {
 
-            const p = info.event.extendedProps || {};
+            window.AppState.temp.eventProps = info.event.extendedProps || {};
 
-            if (p.holiday) return;
+            if (window.AppState.temp.eventProps.holiday) return;
 
             if (
-                (p.pending_request || p.request_status === 'pending') &&
-                window.APP_CONFIG.isAdmin
+                (
+                    window.AppState.temp.eventProps.pending_request ||
+                    window.AppState.temp.eventProps.request_status === 'pending'
+                ) &&
+                C('isAdmin')
             ) {
 
                 alert('Deze aanvraag wacht nog op goedkeuring.');
@@ -1069,7 +999,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             }
 
-            // Medewerker kan de eigen aanvraag openen.
             openEdit(info.event);
 
         },
@@ -1081,11 +1010,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const p = info.event.extendedProps || {};
+            window.AppState.temp.eventProps = info.event.extendedProps || {};
 
-            const type = p.entry_type;
+            window.AppState.temp.type = window.AppState.temp.eventProps.entry_type;
 
-            if (p.pending_request) {
+            if (window.AppState.temp.eventProps.pending_request) {
 
                 info.el.classList.add('pending-request-event');
 
@@ -1094,27 +1023,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
             }
 
-            if (type === 'time_credit') {
+            if (window.AppState.temp.type === 'time_credit') {
                 info.el.classList.add('time-credit-event');
                 return;
             }
 
-            if (type === 'sick') {
+            if (window.AppState.temp.type === 'sick') {
                 info.el.classList.add('sick-event');
                 return;
             }
 
-            if (type === 'doctor') {
+            if (window.AppState.temp.type === 'doctor') {
                 info.el.classList.add('doctor-event');
                 return;
             }
 
-            if (type === 'dentist') {
+            if (window.AppState.temp.type === 'dentist') {
                 info.el.classList.add('dentist-event');
                 return;
             }
 
-            if (type === 'specialist') {
+            if (window.AppState.temp.type === 'specialist') {
                 info.el.classList.add('specialist-event');
             }
 
@@ -1122,7 +1051,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     });
 
-    calendar.render();
+    window.AppState.calendar.render();
 
     /*
     |--------------------------------------------------------------------------
@@ -1130,66 +1059,71 @@ document.addEventListener('DOMContentLoaded', () => {
     |--------------------------------------------------------------------------
     */
 
-    document.getElementById('addLeave').addEventListener(
-        'click',
-        () => openNew()
-    );
+    if (E('addLeave')) {
 
-    document.getElementById('closeDialog').addEventListener(
-        'click',
-        () => dialog.close()
-    );
+        E('addLeave').addEventListener(
+            'click',
+            () => openNew()
+        );
 
-    document.getElementById('cancelDialog').addEventListener(
-        'click',
-        () => dialog.close()
-    );
+    }
+
+    if (E('closeDialog')) {
+
+        E('closeDialog').addEventListener(
+            'click',
+            () => E('dialog').close()
+        );
+
+    }
+
+    if (E('cancelDialog')) {
+
+        E('cancelDialog').addEventListener(
+            'click',
+            () => E('dialog').close()
+        );
+
+    }
 
     /*
     |--------------------------------------------------------------------------
     | Knoppen voor uitbetalingen
     |--------------------------------------------------------------------------
     */
-    const addPayoutButton = document.getElementById('addPayout');
 
-    if (addPayoutButton && payoutDialog) {
+    if (E('addPayout') && E('payoutDialog')) {
 
-        addPayoutButton.addEventListener(
+        E('addPayout').addEventListener(
             'click',
             openPayoutDialog
         );
 
     }
 
-    const closePayoutButton =
-        document.getElementById('closePayoutDialog');
+    if (E('closePayoutDialog') && E('payoutDialog')) {
 
-    const cancelPayoutButton =
-        document.getElementById('cancelPayoutDialog');
-
-    if (closePayoutButton && payoutDialog) {
-
-        closePayoutButton.addEventListener(
+        E('closePayoutDialog').addEventListener(
             'click',
-            () => payoutDialog.close()
+            () => E('payoutDialog').close()
         );
 
     }
 
-    if (cancelPayoutButton && payoutDialog) {
+    if (E('cancelPayoutDialog') && E('payoutDialog')) {
 
-        cancelPayoutButton.addEventListener(
+        E('cancelPayoutDialog').addEventListener(
             'click',
-            () => payoutDialog.close()
+            () => E('payoutDialog').close()
         );
 
     }
 
-    if (payoutEmployeeInput) {
+    if (E('payoutEmployeeInput')) {
 
-        payoutEmployeeInput.addEventListener('change', () => {
+        E('payoutEmployeeInput').addEventListener('change', () => {
 
-            loadPayoutHistory(currentBalanceYear);
+            loadPayoutHistory(window.AppState.currentBalanceYear);
 
         });
 
@@ -1200,115 +1134,116 @@ document.addEventListener('DOMContentLoaded', () => {
     | Boeking opslaan
     |--------------------------------------------------------------------------
     */
-    form.addEventListener('submit', async (event) => {
+
+    E('form').addEventListener('submit', async (event) => {
 
         event.preventDefault();
 
-        errorEl.textContent = '';
+        E('errorEl').textContent = '';
 
-        const type = entryType.value;
+        window.AppState.temp.type = E('entryType').value;
 
-        const isCredit = type === 'time_credit';
-        const isSick = type === 'sick';
+        window.AppState.temp.isCredit = window.AppState.temp.type === 'time_credit';
+        window.AppState.temp.isSick = window.AppState.temp.type === 'sick';
 
-        const isAppointment = [
+        window.AppState.temp.isAppointment = [
             'doctor',
             'dentist',
             'specialist'
-        ].includes(type);
+        ].includes(window.AppState.temp.type);
 
-        const isNonLeave = isSick || isAppointment;
+        window.AppState.temp.isNonLeave =
+            window.AppState.temp.isSick ||
+            window.AppState.temp.isAppointment;
 
-        const employee = document.getElementById('employeeId');
-
-        const commonPayload = {
-            csrf: window.APP_CONFIG.csrf,
-            note: document.getElementById('note').value
+        window.AppState.temp.commonPayload = {
+            csrf: C('csrf'),
+            note: E('note').value
         };
 
-        if (employee) {
-            commonPayload.user_id = Number(employee.value);
+        if (E('employeeId')) {
+            window.AppState.temp.commonPayload.user_id = Number(E('employeeId').value);
         }
 
-        let payload;
+        window.AppState.temp.payload = null;
 
-        if (isCredit) {
+        if (window.AppState.temp.isCredit) {
 
-            const minutes = Number(creditMinutesInput.value);
+            window.AppState.temp.minutes = Number(E('creditMinutesInput').value);
 
-            if (!Number.isInteger(minutes) || minutes < 15) {
+            if (
+                !Number.isInteger(window.AppState.temp.minutes) ||
+                window.AppState.temp.minutes < C('minCreditMinutes')
+            ) {
 
-                errorEl.textContent =
-                    'Tijd-voor-tijd moet minimaal 15 minuten zijn.';
+                E('errorEl').textContent =
+                    `Tijd-voor-tijd moet minimaal ${C('minCreditMinutes')} minuten zijn.`;
 
                 return;
 
             }
 
-            if (!creditDateInput.value) {
+            if (!E('creditDateInput').value) {
 
-                errorEl.textContent =
+                E('errorEl').textContent =
                     'Vul een datum in voor tijd-voor-tijd.';
 
                 return;
 
             }
 
-            payload = {
+            window.AppState.temp.payload = {
 
-                ...commonPayload,
+                ...window.AppState.temp.commonPayload,
 
                 action: 'save_credit',
-
-                id: document.getElementById('leaveId').value,
-
-                work_date: creditDateInput.value,
-
-                minutes: minutes
+                id: E('leaveId').value,
+                work_date: E('creditDateInput').value,
+                minutes: window.AppState.temp.minutes
 
             };
 
         } else {
 
-            payload = {
+            window.AppState.temp.payload = {
 
-                ...commonPayload,
+                ...window.AppState.temp.commonPayload,
 
-                action: editingRequestId
+                action: window.AppState.editingRequestId
                     ? 'update_request'
                     : 'save',
 
-                id: Number(
-                    document.getElementById('leaveId').value || 0
-                ),
+                id: Number(E('leaveId').value || 0),
 
-                booking_type: type,
+                booking_type: window.AppState.temp.type,
 
-                start_date: startDateInput.value,
+                start_date: E('startDateInput').value,
 
-                end_date: endDateInput.value,
+                end_date: E('endDateInput').value,
 
-                start_time: startTimeInput.value,
+                start_time: E('startTimeInput').value,
 
-                end_time: endTimeInput.value,
+                end_time: E('endTimeInput').value,
 
-                calculation_mode: isNonLeave ? 'automatic' : mode.value,
+                calculation_mode: window.AppState.temp.isNonLeave
+                    ? 'automatic'
+                    : E('mode').value,
 
-                hours: isNonLeave
+                hours: window.AppState.temp.isNonLeave
                     ? 0
-                    : document.getElementById('hours').value
+                    : E('hours').value
 
             };
 
-            if (editingRequestId) {
-                payload.request_id = editingRequestId;
+            if (window.AppState.editingRequestId) {
+                window.AppState.temp.payload.request_id = window.AppState.editingRequestId;
             }
 
         }
 
         try {
 
-            const data = await request('api.php', {
+            window.AppState.temp.saveData = await request(C('apiUrl'), {
 
                 method: 'POST',
 
@@ -1316,35 +1251,36 @@ document.addEventListener('DOMContentLoaded', () => {
                     'Content-Type': 'application/json'
                 },
 
-                body: JSON.stringify(payload)
+                body: JSON.stringify(window.AppState.temp.payload)
 
             });
 
-            dialog.close();
+            E('dialog').close();
 
-            editingRequestId = null;
+            window.AppState.editingRequestId = null;
 
-            if (data.pending) {
+            if (window.AppState.temp.saveData.pending) {
 
-                calendar.refetchEvents();
+                window.AppState.calendar.refetchEvents();
 
                 await loadNotifications();
 
-                await updateBalance(currentBalanceYear);
+                await updateBalance(window.AppState.currentBalanceYear);
 
                 return;
 
             }
 
-            calendar.refetchEvents();
+            window.AppState.calendar.refetchEvents();
 
-            await updateBalance(currentBalanceYear);
+            await updateBalance(window.AppState.currentBalanceYear);
 
             await loadNotifications();
 
         } catch (err) {
 
-            errorEl.textContent = err.message;
+            E('errorEl').textContent = err.message;
+
         }
 
     });
@@ -1355,40 +1291,38 @@ document.addEventListener('DOMContentLoaded', () => {
     |--------------------------------------------------------------------------
     */
 
-    deleteButton.addEventListener('click', async () => {
+    E('deleteButton').addEventListener('click', async () => {
 
-        const isPendingRequest = Boolean(editingRequestId);
+        window.AppState.temp.isPendingRequest =
+            Boolean(window.AppState.editingRequestId);
 
-        // Voor een aanvraag gebruiken we onze eigen pop-up.
-        if (isPendingRequest) {
+        if (window.AppState.temp.isPendingRequest) {
 
-            const confirmed = await showConfirmDialog(
+            window.AppState.temp.confirmed = await showConfirmDialog(
                 'Weet je zeker dat je deze aanvraag wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.'
             );
 
-            if (!confirmed) {
+            if (!window.AppState.temp.confirmed) {
                 return;
             }
 
         } else {
 
-            // Gewone boekingen behouden hun bestaande bevestiging.
             if (!confirm('Weet je zeker dat je deze boeking wilt verwijderen?')) {
                 return;
             }
 
         }
 
-        const id = document.getElementById('leaveId').value;
+        window.AppState.temp.id = E('leaveId').value;
 
-        const isCredit = entryType.value === 'time_credit';
+        window.AppState.temp.isCredit = E('entryType').value === 'time_credit';
 
         try {
 
-            // Een aanvraag in afwachting verwijderen.
-            if (isPendingRequest) {
+            if (window.AppState.temp.isPendingRequest) {
 
-                await request('api.php', {
+                await request(C('apiUrl'), {
 
                     method: 'POST',
 
@@ -1399,10 +1333,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     body: JSON.stringify({
 
                         action: 'delete_request',
-
-                        request_id: editingRequestId,
-
-                        csrf: window.APP_CONFIG.csrf
+                        request_id: window.AppState.editingRequestId,
+                        csrf: C('csrf')
 
                     })
 
@@ -1410,8 +1342,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             } else {
 
-                // Een gewone boeking of tijd-voor-tijd verwijderen.
-                await request('api.php', {
+                await request(C('apiUrl'), {
 
                     method: 'POST',
 
@@ -1421,11 +1352,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     body: JSON.stringify({
 
-                        action: isCredit ? 'delete_credit' : 'delete',
-
-                        id: id,
-
-                        csrf: window.APP_CONFIG.csrf
+                        action: window.AppState.temp.isCredit ? 'delete_credit' : 'delete',
+                        id: window.AppState.temp.id,
+                        csrf: C('csrf')
 
                     })
 
@@ -1433,19 +1362,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
             }
 
-            dialog.close();
+            E('dialog').close();
 
-            editingRequestId = null;
+            window.AppState.editingRequestId = null;
 
-            calendar.refetchEvents();
+            window.AppState.calendar.refetchEvents();
 
-            await updateBalance(currentBalanceYear);
+            await updateBalance(window.AppState.currentBalanceYear);
 
             await loadNotifications();
 
         } catch (err) {
 
-            errorEl.textContent = err.message;
+            E('errorEl').textContent = err.message;
 
         }
 
