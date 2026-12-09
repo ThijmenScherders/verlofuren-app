@@ -13,9 +13,7 @@
     --red: #b91c1c;
 }
 
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -45,13 +43,8 @@ h3 {
     margin: 1.4rem 0 .6rem;
 }
 
-.muted {
-    color: var(--muted);
-}
-
-.small {
-    font-size: .84rem;
-}
+.muted { color: var(--muted); }
+.small { font-size: .84rem; }
 
 .eyebrow {
     font-size: .72rem;
@@ -119,11 +112,7 @@ h3 {
     font-size: .9rem;
 }
 
-.topbar nav a:hover {
-    color: var(--primary);
-}
-
-/* Gebruikersinformatie in de navigatie */
+.topbar nav a:hover { color: var(--primary); }
 
 .topbar nav .user-greeting {
     display: inline-flex;
@@ -140,17 +129,7 @@ h3 {
     color: #1e293b;
 }
 
-.topbar nav .user-role {
-    display: inline-flex;
-    align-items: center;
-    padding: 5px 10px;
-    border-radius: 20px;
-    background: #eef2ff;
-    color: #4338ca;
-    font-size: 12px;
-    font-weight: 700;
-}
-
+.topbar nav .user-role,
 .topbar nav .user-work-number {
     display: inline-flex;
     align-items: center;
@@ -170,9 +149,7 @@ h3 {
     padding: 0 24px;
 }
 
-.narrow-container {
-    max-width: 1040px;
-}
+.narrow-container { max-width: 1040px; }
 
 .page-heading {
     display: flex;
@@ -210,9 +187,7 @@ h3 {
     border: 1px solid var(--line);
 }
 
-.button.secondary:hover {
-    background: #f8fafc;
-}
+.button.secondary:hover { background: #f8fafc; }
 
 /* Verlof overzicht */
 
@@ -226,7 +201,7 @@ h3 {
 .stat-card {
     position: relative;
     overflow: hidden;
-    background: #ffffff;
+    background: #fff;
     border: 1px solid var(--line);
     border-radius: 18px;
     padding: 24px;
@@ -248,17 +223,9 @@ h3 {
     height: 4px;
 }
 
-.available-card::after {
-    background: #6366f1;
-}
-
-.used-card::after {
-    background: #64748b;
-}
-
-.remaining-card::after {
-    background: #10b981;
-}
+.available-card::after { background: #6366f1; }
+.used-card::after { background: #64748b; }
+.remaining-card::after { background: #10b981; }
 
 .stat-card-top {
     display: flex;
@@ -279,20 +246,9 @@ h3 {
     margin: 0;
 }
 
-.available-card .stat-icon {
-    background: #eef2ff;
-    color: #4f46e5;
-}
-
-.used-card .stat-icon {
-    background: #f1f5f9;
-    color: #475569;
-}
-
-.remaining-card .stat-icon {
-    background: #ecfdf5;
-    color: #059669;
-}
+.available-card .stat-icon { background: #eef2ff; color: #4f46e5; }
+.used-card .stat-icon { background: #f1f5f9; color: #475569; }
+.remaining-card .stat-icon { background: #ecfdf5; color: #059669; }
 
 .stat-card .stat-label {
     display: block;
@@ -341,9 +297,7 @@ h3 {
 }
 
 .stat-card .stat-value.negative,
-.stat-card .stat-value.negative small {
-    color: #dc2626;
-}
+.stat-card .stat-value.negative small { color: #dc2626; }
 
 /* Legenda */
 
@@ -368,37 +322,14 @@ h3 {
     border-radius: 50%;
 }
 
-.leave-dot {
-    background: var(--primary);
-}
-
-.time-credit-dot {
-    background: #22c55e;
-}
-
-.holiday-dot {
-    background: #f59e0b;
-}
-
-.bridge-day-dot {
-    background: #dc2626;
-}
-
-.sick-dot {
-    background: #000000;
-}
-
-.doctor-dot {
-    background: #2563eb;
-}
-
-.dentist-dot {
-    background: #0f766e;
-}
-
-.specialist-dot {
-    background: #7c3aed;
-}
+.leave-dot { background: var(--primary); }
+.time-credit-dot { background: #22c55e; }
+.holiday-dot { background: #f59e0b; }
+.bridge-day-dot { background: #dc2626; }
+.sick-dot { background: #000; }
+.doctor-dot { background: #2563eb; }
+.dentist-dot { background: #0f766e; }
+.specialist-dot { background: #7c3aed; }
 
 /* Kalender */
 
@@ -425,9 +356,7 @@ h3 {
     --fc-today-bg-color: #f8fafc;
 }
 
-.fc .fc-toolbar-title {
-    font: 700 1.2rem Manrope, sans-serif;
-}
+.fc .fc-toolbar-title { font: 700 1.2rem Manrope, sans-serif; }
 
 .fc .fc-button {
     box-shadow: none !important;
@@ -449,10 +378,8 @@ h3 {
     font-size: .8rem;
 }
 
-/* Algemene kalenderafspraken */
-
 .fc .fc-event {
-    color: #ffffff !important;
+    color: #fff !important;
     padding: 3px 5px;
     border-radius: 5px;
     font-size: .78rem;
@@ -461,11 +388,7 @@ h3 {
 }
 
 .fc .fc-event .fc-event-title,
-.fc .fc-event .fc-event-time {
-    color: #ffffff !important;
-}
-
-/* Verlof: paars/blauw */
+.fc .fc-event .fc-event-time { color: #fff !important; }
 
 .fc .fc-event:not(.sick-event):not(.doctor-event):not(.dentist-event):not(.specialist-event):not(.time-credit-event):not(.mandatory-bridge-event):not(.holiday-event) {
     background: #4338ca !important;
@@ -476,18 +399,18 @@ h3 {
 
 .fc .fc-event.sick-event,
 .fc .fc-event.sick-event .fc-event-main {
-    background: #000000 !important;
-    border: 1px solid #000000 !important;
-    color: #ffffff !important;
+    background: #000 !important;
+    border: 1px solid #000 !important;
+    color: #fff !important;
 }
 
 .fc .fc-event.sick-event .fc-event-title,
 .fc .fc-event.sick-event .fc-event-time {
-    color: #ffffff !important;
+    color: #fff !important;
     font-weight: 700 !important;
 }
 
-/* Dokter en tandarts: dezelfde vormgeving */
+/* Dokter en tandarts */
 
 .fc .fc-event.doctor-event,
 .fc .fc-event.dentist-event {
@@ -501,21 +424,17 @@ h3 {
     overflow: hidden !important;
 }
 
-/* Doktersafspraak: blauw */
-
 .fc .fc-event.doctor-event {
     background: #2563eb !important;
     border: 1px solid #1d4ed8 !important;
 }
-
-/* Tandartsafspraak: teal */
 
 .fc .fc-event.dentist-event {
     background: #0f766e !important;
     border: 1px solid #115e59 !important;
 }
 
-/* Specialistafspraak: paars, dezelfde vormgeving als verlof */
+/* Specialist */
 
 .fc .fc-event.specialist-event {
     background: #7c3aed !important;
@@ -530,18 +449,14 @@ h3 {
     overflow: hidden !important;
 }
 
-/* Binnenste element transparant houden */
-
 .fc .fc-event.doctor-event .fc-event-main,
 .fc .fc-event.dentist-event .fc-event-main,
 .fc .fc-event.specialist-event .fc-event-main {
     background: transparent !important;
     border: none !important;
     padding: 0 !important;
-    color: #ffffff !important;
+    color: #fff !important;
 }
-
-/* Tekst bij dokter, tandarts en specialist */
 
 .fc .fc-event.doctor-event .fc-event-title,
 .fc .fc-event.doctor-event .fc-event-time,
@@ -549,19 +464,19 @@ h3 {
 .fc .fc-event.dentist-event .fc-event-time,
 .fc .fc-event.specialist-event .fc-event-title,
 .fc .fc-event.specialist-event .fc-event-time {
-    color: #ffffff !important;
+    color: #fff !important;
     font-family: 'DM Sans', sans-serif !important;
     font-size: .78rem !important;
     font-weight: 600 !important;
     line-height: normal !important;
 }
 
-/* Tijd-voor-tijd: groen */
+/* Tijd-voor-tijd */
 
 .fc .fc-event.time-credit-event {
     background: #22c55e !important;
     border: 1px solid #16a34a !important;
-    color: #ffffff !important;
+    color: #fff !important;
     border-radius: 5px !important;
     padding: 3px 5px !important;
     font-size: .78rem !important;
@@ -571,47 +486,43 @@ h3 {
     overflow: hidden !important;
 }
 
-/* Binnenste element: geen extra blok of rand */
-
 .fc .fc-event.time-credit-event .fc-event-main {
     background: transparent !important;
     border: none !important;
     padding: 0 !important;
-    color: #ffffff !important;
+    color: #fff !important;
 }
-
-/* Tekst tijd-voor-tijd */
 
 .fc .fc-event.time-credit-event .fc-event-title,
 .fc .fc-event.time-credit-event .fc-event-time {
-    color: #ffffff !important;
+    color: #fff !important;
     font-family: 'DM Sans', sans-serif !important;
     font-size: .78rem !important;
     font-weight: 600 !important;
     line-height: normal !important;
 }
 
-/* Verplichte vrije dag na Hemelvaartsdag: rood */
+/* Verplichte vrije dag */
 
 .fc .fc-event.mandatory-bridge-event,
 .fc .fc-event.mandatory-bridge-event .fc-event-main {
     background: #dc2626 !important;
     border: 1px solid #b91c1c !important;
-    color: #ffffff !important;
+    color: #fff !important;
 }
 
 .fc .fc-event.mandatory-bridge-event .fc-event-title,
 .fc .fc-event.mandatory-bridge-event .fc-event-time {
-    color: #ffffff !important;
+    color: #fff !important;
     font-weight: 700 !important;
 }
 
-/* Nationale feestdagen */
+/* Feestdagen */
 
 .fc .holiday-event {
     background: #f59e0b !important;
     border: 1px solid #d97706 !important;
-    color: #ffffff !important;
+    color: #fff !important;
     padding: 2px 5px !important;
     border-radius: 5px !important;
     font-size: .75rem !important;
@@ -624,7 +535,7 @@ h3 {
 
 .fc .holiday-event .fc-event-title,
 .fc .holiday-event .fc-event-main {
-    color: #ffffff !important;
+    color: #fff !important;
     font-weight: 700 !important;
 }
 
@@ -649,9 +560,7 @@ h3 {
     margin-bottom: 22px;
 }
 
-.panel h2 {
-    margin-bottom: 18px;
-}
+.panel h2 { margin-bottom: 18px; }
 
 /* Formulieren */
 
@@ -695,9 +604,7 @@ input:focus, select:focus {
     gap: 10px;
 }
 
-.week-grid label {
-    font-size: .8rem;
-}
+.week-grid label { font-size: .8rem; }
 
 .week-grid input {
     width: 100%;
@@ -707,9 +614,7 @@ input:focus, select:focus {
 
 /* Tabellen */
 
-.table-wrap {
-    overflow-x: auto;
-}
+.table-wrap { overflow-x: auto; }
 
 table {
     width: 100%;
@@ -731,9 +636,7 @@ th {
     letter-spacing: .04em;
 }
 
-tr:last-child td {
-    border-bottom: 0;
-}
+tr:last-child td { border-bottom: 0; }
 
 summary {
     cursor: pointer;
@@ -746,9 +649,7 @@ summary {
     padding: 12px 0;
 }
 
-.compact-form label {
-    margin-bottom: 8px;
-}
+.compact-form label { margin-bottom: 8px; }
 
 .small-button {
     padding: 8px 12px;
@@ -790,17 +691,9 @@ summary {
     box-shadow: 0 18px 60px #0f172a0c;
 }
 
-.auth-card .brand-mark {
-    margin-bottom: 18px;
-}
-
-.auth-card h1 {
-    font-size: 1.8rem;
-}
-
-.auth-card form {
-    margin-top: 22px;
-}
+.auth-card .brand-mark { margin-bottom: 18px; }
+.auth-card h1 { font-size: 1.8rem; }
+.auth-card form { margin-top: 22px; }
 
 .auth-card .button {
     width: 100%;
@@ -824,7 +717,7 @@ summary {
     line-height: 1.5;
 }
 
-/* Boekingsvenster */
+/* Boekingsvenster en algemene modals */
 
 .modal-heading {
     display: flex;
@@ -833,9 +726,7 @@ summary {
     margin-bottom: 22px;
 }
 
-.modal-heading h2 {
-    margin: 0;
-}
+.modal-heading h2 { margin: 0; }
 
 .icon-button {
     border: 0;
@@ -850,365 +741,31 @@ summary {
 }
 
 dialog {
-    border: 0;
-    border-radius: 18px;
-    padding: 26px;
-    width: min(560px, calc(100% - 28px));
-    box-shadow: 0 25px 80px #0f172a33;
-    color: var(--ink);
-}
-
-dialog::backdrop {
-    background: #0f172a70;
-    backdrop-filter: blur(3px);
-}
-
-dialog form {
-    margin: 0;
-}
-
-.modal-actions {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin-top: 18px;
-}
-
-.spacer {
-    flex: 1;
-}
-
-.hidden {
-    display: none !important;
-}
-
-.form-error {
-    color: var(--red);
-    font-size: .88rem;
-    min-height: 1em;
-    margin: 5px 0;
-}
-
-/* Tablet en mobiel */
-
-@media (max-width: 760px) {
-
-    .topbar {
-        height: auto;
-        min-height: 64px;
-        padding: 14px 18px;
-        align-items: flex-start;
-    }
-
-    .topbar nav {
-        gap: 12px;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-    }
-
-    .topbar nav .user-greeting {
-        display: none;
-    }
-
-    .container {
-        margin: 25px auto;
-        padding: 0 14px;
-    }
-
-    .page-heading {
-        align-items: flex-start;
-    }
-
-    .page-heading .button {
-        white-space: nowrap;
-        padding: 10px 12px;
-    }
-
-    .stats {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
-
-    .stat-card {
-        padding: 19px 20px;
-    }
-
-    .stat-card-top {
-        margin-bottom: 15px;
-    }
-
-    .stat-card .stat-value {
-        font-size: 1.8rem;
-    }
-
-    .calendar-card {
-        padding: 10px;
-    }
-
-    .fc .fc-toolbar {
-        gap: 8px;
-        flex-wrap: wrap;
-    }
-
-    .fc .fc-toolbar-title {
-        font-size: 1rem;
-    }
-
-    .fc .fc-button {
-        padding: .35em .5em;
-        font-size: .75rem;
-    }
-
-    .fc .fc-daygrid-day-frame {
-        min-height: 55px;
-    }
-
-    .legend {
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-    .week-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .panel {
-        padding: 17px;
-    }
-
-    .auth-card {
-        padding: 26px 22px;
-    }
-}
-
-/* Kleine telefoons */
-
-@media (max-width: 450px) {
-
-    .brand {
-        font-size: 1rem;
-    }
-
-    .topbar nav {
-        font-size: .8rem;
-        gap: 9px;
-    }
-
-    .topbar nav a {
-        font-size: .8rem;
-    }
-
-    .page-heading {
-        flex-direction: column;
-    }
-
-    .page-heading .button {
-        align-self: stretch;
-    }
-
-    .fc .fc-toolbar-chunk {
-        display: flex;
-        gap: 3px;
-    }
-
-    .fc .fc-toolbar-chunk:nth-child(2) {
-        order: -1;
-        width: 100%;
-        justify-content: center;
-    }
-
-    .fc .fc-daygrid-day-number {
-        padding: 4px;
-    }
-
-    .fc .fc-daygrid-day-frame {
-        min-height: 42px;
-    }
-
-    .page-actions {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-
-    .section-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
-    }
-
-    .section-heading h2 {
-        margin: 0 0 5px;
-    }
-
-    .payout-card {
-        margin-top: 24px;
-    }
-
-    .payout-table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-    .payout-table th,
-    .payout-table td {
-        padding: 12px;
-        text-align: left;
-        border-bottom: 1px solid #e5e7eb;
-    }
-
-    .payout-table th {
-        font-weight: 600;
-        color: #64748b;
-    }
-
-    .payout-delete-button {
-        white-space: nowrap;
-    }
-
-    #payoutHistory {
-        margin-top: 20px;
-    }
-
-    .payout-card {
-        margin-top: 50px !important;
-    }
-
-    .notification-button {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 38px;
-        height: 38px;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: 10px;
-        background: transparent;
-        color: inherit;
-        cursor: pointer;
-        font-size: 23px;
-        transition: background 0.2s ease;
-    }
-
-    .notification-button:hover {
-        background: rgba(255, 255, 255, 0.12);
-    }
-
-    .notification-badge {
-        position: absolute;
-        top: 5px;
-        right: 5px;
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: #ef4444;
-        border: 2px solid white;
-    }
-
-    .notification-badge.hidden {
-        display: none;
-    }
-
-    /* Meldingenvenster */
-
-    #notificationDialog {
-        width: min(500px, calc(100% - 32px));
-        max-height: 80vh;
-        overflow-y: auto;
-        border: none;
-        border-radius: 16px;
-        padding: 24px;
-    }
-
-    #notificationDialog::backdrop {
-        background: rgba(15, 23, 42, 0.55);
-    }
-
-    #notificationList {
-        margin-top: 20px;
-    }
-
-    .notification-item {
-        padding: 14px;
-        border: 1px solid #e5e7eb;
-        border-radius: 10px;
-        margin-bottom: 12px;
-    }
-
-    .notification-item.unread {
-        background: #eff6ff;
-        border-color: #bfdbfe;
-    }
-
-    .notification-item h3 {
-        margin: 0 0 6px;
-        font-size: 15px;
-    }
-
-    .notification-item p {
-        margin: 0;
-        font-size: 14px;
-        line-height: 1.5;
-    }
-
-    .notification-item small {
-        display: block;
-        margin-top: 8px;
-        color: #64748b;
-    }
-
-    .compact-form input[type="number"] {
-        width: 100%;
-        min-width: 140px;
-        box-sizing: border-box;
-    }
-
-
-    /* =========================================
-   Verbeterde pop-ups en modals
-========================================= */
-
-/* Algemene pop-up */
-
-dialog {
     width: min(540px, calc(100% - 32px));
     max-height: min(90vh, 850px);
     overflow-y: auto;
-    padding: 30px;
     border: 1px solid #e2e8f0;
     border-radius: 20px;
-    background: #ffffff;
+    padding: 30px;
+    background: #fff;
     color: var(--ink);
-    box-shadow: 0 25px 80px rgba(15, 23, 42, 0.22);
-    animation: modalAppear 0.2s ease-out;
+    box-shadow: 0 25px 80px rgba(15, 23, 42, .22);
+    animation: modalAppear .2s ease-out;
 }
 
 dialog::backdrop {
-    background: rgba(15, 23, 42, 0.58);
+    background: rgba(15, 23, 42, .58);
     backdrop-filter: blur(4px);
 }
 
 @keyframes modalAppear {
-    from {
-        opacity: 0;
-        transform: translateY(12px) scale(0.98);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
+    from { opacity: 0; transform: translateY(12px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* Kop van de pop-up */
+dialog form { margin: 0; }
 
 .modal-heading {
-    display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 15px;
@@ -1218,17 +775,12 @@ dialog::backdrop {
 }
 
 .modal-heading h2 {
-    margin: 0;
     font-size: 1.4rem;
     font-weight: 800;
     color: #1e293b;
 }
 
-.modal-heading .eyebrow {
-    margin-bottom: 6px;
-}
-
-/* Sluitknop */
+.modal-heading .eyebrow { margin-bottom: 6px; }
 
 .icon-button {
     display: grid;
@@ -1236,13 +788,11 @@ dialog::backdrop {
     flex-shrink: 0;
     width: 38px;
     height: 38px;
-    border: 0;
     border-radius: 11px;
     background: #f1f5f9;
     color: #64748b;
     font-size: 1.6rem;
-    cursor: pointer;
-    transition: 0.2s ease;
+    transition: .2s ease;
 }
 
 .icon-button:hover {
@@ -1251,13 +801,11 @@ dialog::backdrop {
     transform: rotate(90deg);
 }
 
-/* Invoervelden */
-
 dialog label {
     display: block;
     margin-bottom: 19px;
     color: #334155;
-    font-size: 0.88rem;
+    font-size: .88rem;
     font-weight: 700;
 }
 
@@ -1271,48 +819,43 @@ dialog select {
     border-radius: 10px;
     background: #f8fafc;
     color: #1e293b;
-    font: 400 0.94rem 'DM Sans', sans-serif;
-    transition: 0.2s ease;
+    font: 400 .94rem 'DM Sans', sans-serif;
+    transition: .2s ease;
 }
 
 dialog input:hover,
-dialog select:hover {
-    border-color: #a5b4fc;
-}
+dialog select:hover { border-color: #a5b4fc; }
 
 dialog input:focus,
 dialog select:focus {
     outline: none;
     border-color: var(--primary);
-    background: #ffffff;
-    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.10);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, .10);
 }
-
-/* Uitlegtekst */
 
 dialog .muted {
     margin: -7px 0 20px;
-    font-size: 0.82rem;
+    font-size: .82rem;
     line-height: 1.6;
     color: #64748b;
 }
 
-/* Formulierindeling */
-
-dialog .form-grid {
-    gap: 14px;
-}
+dialog .form-grid { gap: 14px; }
 
 dialog .form-error {
     color: #dc2626;
     font-weight: 600;
 }
 
-/* Knoppen onderaan */
-
-dialog .modal-actions {
+.modal-actions {
     display: flex;
     align-items: center;
+    gap: 9px;
+    margin-top: 18px;
+}
+
+dialog .modal-actions {
     flex-wrap: wrap;
     gap: 10px;
     margin-top: 26px;
@@ -1324,11 +867,11 @@ dialog .modal-actions .button {
     min-height: 42px;
     padding: 11px 17px;
     border-radius: 10px;
-    font-size: 0.88rem;
+    font-size: .88rem;
 }
 
 dialog .modal-actions .button:not(.secondary) {
-    box-shadow: 0 4px 10px rgba(79, 70, 229, 0.18);
+    box-shadow: 0 4px 10px rgba(79, 70, 229, .18);
 }
 
 dialog .modal-actions .button.secondary {
@@ -1336,11 +879,7 @@ dialog .modal-actions .button.secondary {
     border: 1px solid #e2e8f0;
 }
 
-dialog .modal-actions .button.secondary:hover {
-    background: #e2e8f0;
-}
-
-/* Verwijderknop */
+dialog .modal-actions .button.secondary:hover { background: #e2e8f0; }
 
 #deleteLeave {
     color: #b91c1c;
@@ -1348,34 +887,75 @@ dialog .modal-actions .button.secondary:hover {
     border: 1px solid #fecaca;
 }
 
-#deleteLeave:hover {
-    background: #fee2e2;
+#deleteLeave:hover { background: #fee2e2; }
+
+.spacer { flex: 1; }
+.hidden { display: none !important; }
+
+.form-error {
+    color: var(--red);
+    font-size: .88rem;
+    min-height: 1em;
+    margin: 5px 0;
 }
 
 /* Meldingenvenster */
+
+.notification-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-size: 23px;
+    transition: background .2s ease;
+}
+
+.notification-button:hover { background: rgba(255, 255, 255, .12); }
+
+.notification-badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ef4444;
+    border: 2px solid white;
+}
+
+.notification-badge.hidden { display: none; }
 
 #notificationDialog {
     width: min(520px, calc(100% - 32px));
     max-height: 80vh;
     overflow-y: auto;
+    border: none;
+    border-radius: 16px;
+    padding: 24px;
 }
 
-#notificationList {
-    margin-top: 0;
-}
+#notificationDialog::backdrop { background: rgba(15, 23, 42, .55); }
+#notificationList { margin-top: 0; }
 
 .notification-item {
     padding: 17px;
     margin-bottom: 12px;
     border: 1px solid #e2e8f0;
     border-radius: 13px;
-    background: #ffffff;
-    transition: 0.2s ease;
+    background: #fff;
+    transition: .2s ease;
 }
 
 .notification-item:hover {
     border-color: #c7d2fe;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, .05);
 }
 
 .notification-item.unread {
@@ -1386,13 +966,13 @@ dialog .modal-actions .button.secondary:hover {
 .notification-item h3 {
     margin: 0 0 7px;
     color: #1e293b;
-    font-size: 0.95rem;
+    font-size: .95rem;
 }
 
 .notification-item p {
     margin: 0;
     color: #475569;
-    font-size: 0.87rem;
+    font-size: .87rem;
     line-height: 1.6;
 }
 
@@ -1400,50 +980,15 @@ dialog .modal-actions .button.secondary:hover {
     display: block;
     margin-top: 10px;
     color: #94a3b8;
-    font-size: 0.76rem;
+    font-size: .76rem;
 }
 
-/* Mobiele weergave */
-
-@media (max-width: 600px) {
-    dialog {
-        width: calc(100% - 24px);
-        max-height: 88vh;
-        padding: 21px;
-        border-radius: 16px;
-    }
-
-    .modal-heading {
-        margin-bottom: 22px;
-        padding-bottom: 16px;
-    }
-
-    .modal-heading h2 {
-        font-size: 1.2rem;
-    }
-
-    dialog .modal-actions {
-        gap: 8px;
-    }
-
-    dialog .modal-actions .button {
-        flex: 1;
-        padding: 10px 12px;
-        font-size: 0.82rem;
-    }
-
-    dialog .modal-actions .spacer {
-        display: none;
-    }
-
-    #deleteLeave {
-        flex: 0 0 100%;
-    }
+.compact-form input[type="number"] {
+    width: 100%;
+    min-width: 140px;
 }
 
-/* =========================================
-   Verbeterde bevestigingspop-up
-========================================= */
+/* Bevestigingspop-up */
 
 .confirm-dialog {
     width: min(430px, calc(100% - 32px));
@@ -1451,30 +996,21 @@ dialog .modal-actions .button.secondary:hover {
     padding: 28px;
     border: 1px solid #e2e8f0;
     border-radius: 18px;
-    background: #ffffff;
+    background: #fff;
     color: var(--ink);
-    box-shadow: 0 25px 80px rgba(15, 23, 42, 0.25);
-    animation: confirmModalAppear 0.2s ease-out;
+    box-shadow: 0 25px 80px rgba(15, 23, 42, .25);
+    animation: confirmModalAppear .2s ease-out;
 }
 
 .confirm-dialog::backdrop {
-    background: rgba(15, 23, 42, 0.58);
+    background: rgba(15, 23, 42, .58);
     backdrop-filter: blur(4px);
 }
 
 @keyframes confirmModalAppear {
-    from {
-        opacity: 0;
-        transform: translateY(12px) scale(0.98);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
+    from { opacity: 0; transform: translateY(12px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
 }
-
-/* Titel */
 
 .confirm-dialog .modal-heading {
     margin-bottom: 16px;
@@ -1489,20 +1025,14 @@ dialog .modal-actions .button.secondary:hover {
     font-weight: 800;
 }
 
-/* Bericht */
-
 .confirm-message {
     margin: 0 0 22px;
     color: #64748b;
-    font-size: 0.94rem;
+    font-size: .94rem;
     line-height: 1.6;
 }
 
-/* Knoppen */
-
 .confirm-dialog .modal-actions {
-    display: flex;
-    align-items: center;
     gap: 10px;
     margin-top: 0;
     padding-top: 18px;
@@ -1513,10 +1043,8 @@ dialog .modal-actions .button.secondary:hover {
     min-height: 42px;
     padding: 11px 16px;
     border-radius: 10px;
-    font-size: 0.88rem;
+    font-size: .88rem;
 }
-
-/* Annuleren */
 
 .confirm-dialog .button.secondary {
     background: #f1f5f9;
@@ -1524,48 +1052,42 @@ dialog .modal-actions .button.secondary:hover {
     border: 1px solid #e2e8f0;
 }
 
-.confirm-dialog .button.secondary:hover {
-    background: #e2e8f0;
-}
-
-/* Aanvraag verwijderen */
+.confirm-dialog .button.secondary:hover { background: #e2e8f0; }
 
 .confirm-delete-button {
     background: #dc2626;
-    color: #ffffff;
+    color: #fff;
     border: 0;
-    box-shadow: 0 4px 10px rgba(220, 38, 38, 0.16);
+    box-shadow: 0 4px 10px rgba(220, 38, 38, .16);
 }
 
-.confirm-delete-button:hover {
-    background: #b91c1c;
+.confirm-delete-button:hover { background: #b91c1c; }
+
+/* Uitbetalingsgeschiedenis */
+
+.payout-card { margin-top: 24px; }
+
+.payout-table {
+    width: 100%;
+    border-collapse: collapse;
 }
 
-/* Mobiele weergave */
-
-@media (max-width: 600px) {
-
-    .confirm-dialog {
-        width: calc(100% - 28px);
-        padding: 22px;
-        border-radius: 16px;
-    }
-
-    .confirm-dialog .modal-actions {
-        flex-wrap: wrap;
-    }
-
-    .confirm-dialog .modal-actions .spacer {
-        display: none;
-    }
-
-    .confirm-dialog .modal-actions .button {
-        flex: 1;
-        padding: 10px 12px;
-        font-size: 0.82rem;
-    }
-
+.payout-table th,
+.payout-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
 }
+
+.payout-table th {
+    font-weight: 600;
+    color: #64748b;
+}
+
+.payout-delete-button { white-space: nowrap; }
+#payoutHistory { margin-top: 20px; }
+
+/* Export */
 
 .export-report {
     font-family: Arial, sans-serif;
@@ -1574,47 +1096,30 @@ dialog .modal-actions .button.secondary:hover {
     width: 100%;
 }
 
-.export-report .export-col-name {
-    width: 180px;
-}
-
-.export-report .export-col-email {
-    width: 230px;
-}
-
-.export-report .export-col-date {
-    width: 120px;
-}
-
-.export-report .export-col-hours {
-    width: 100px;
-}
-
-.export-report .export-col-calculation {
-    width: 140px;
-}
-
-.export-report .export-col-note {
-    width: 280px;
-}
+.export-report .export-col-name { width: 180px; }
+.export-report .export-col-email { width: 230px; }
+.export-report .export-col-date { width: 120px; }
+.export-report .export-col-hours { width: 100px; }
+.export-report .export-col-calculation { width: 140px; }
+.export-report .export-col-note { width: 280px; }
 
 .export-report .export-title {
     background-color: #1E3A5F;
-    color: #ffffff;
+    color: #fff;
     font-size: 20px;
     font-weight: bold;
     padding: 15px;
 }
 
 .export-report .export-period {
-    color: #666666;
+    color: #666;
     font-size: 12px;
     padding: 10px;
 }
 
 .export-report th {
     background-color: #2563EB;
-    color: #ffffff;
+    color: #fff;
     font-weight: bold;
     padding: 12px;
     border: 1px solid #1E3A5F;
@@ -1627,9 +1132,7 @@ dialog .modal-actions .button.secondary:hover {
     vertical-align: middle;
 }
 
-.export-report .export-row-even td {
-    background-color: #EFF6FF;
-}
+.export-report .export-row-even td { background-color: #EFF6FF; }
 
 .export-report .export-date {
     white-space: nowrap;
@@ -1643,7 +1146,7 @@ dialog .modal-actions .button.secondary:hover {
 
 .export-report .export-total td {
     background-color: #1E3A5F;
-    color: #ffffff;
+    color: #fff;
     font-weight: bold;
     border: 1px solid #1E3A5F;
     padding: 12px;
@@ -1655,6 +1158,377 @@ dialog .modal-actions .button.secondary:hover {
     padding: 0;
 }
 
+/* Aanvragen beheren - admin.php */
 
+.request-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 25px 0;
 }
-/* EXPORT END */
+
+.request-summary-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+}
+
+.request-summary-card .summary-label {
+    display: block;
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.request-summary-card .summary-number {
+    display: block;
+    font-size: 30px;
+    font-weight: 800;
+    color: #1e293b;
+}
+
+.request-summary-card.pending { border-left: 4px solid #f59e0b; }
+.request-summary-card.approved { border-left: 4px solid #16a34a; }
+.request-summary-card.rejected { border-left: 4px solid #dc2626; }
+
+.requests-section {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 22px;
+    margin-top: 25px;
+}
+
+.requests-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.request-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.request-filter {
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    color: #475569;
+    border-radius: 8px;
+    padding: 9px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.request-filter:hover { background: #f8fafc; }
+
+.request-filter.active {
+    background: #4f46e5;
+    border-color: #4f46e5;
+    color: #fff;
+}
+
+.request-search {
+    width: 260px;
+    max-width: 100%;
+    padding: 10px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.requests-table-wrapper {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.requests-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 950px;
+}
+
+.requests-table th {
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    padding: 14px 12px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.requests-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.requests-table tbody tr:hover { background: #f8fafc; }
+.requests-table tbody tr:last-child td { border-bottom: none; }
+
+.employee-name {
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.request-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.request-type.leave { background: #dbeafe; color: #1d4ed8; }
+.request-type.payout { background: #dcfce7; color: #166534; }
+.request-type.doctor { background: #ffedd5; color: #9a3412; }
+.request-type.dentist { background: #f3e8ff; color: #7e22ce; }
+.request-type.specialist { background: #ede9fe; color: #5b21b6; }
+.request-type.sick { background: #fee2e2; color: #991b1b; }
+.request-type.time-credit { background: #cffafe; color: #155e75; }
+.request-type.other { background: #f1f5f9; color: #475569; }
+
+.request-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.request-status.pending { background: #fef3c7; color: #92400e; }
+.request-status.approved { background: #dcfce7; color: #166534; }
+.request-status.rejected { background: #fee2e2; color: #991b1b; }
+
+.request-actions {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.request-action-button {
+    border: none;
+    border-radius: 7px;
+    padding: 8px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.request-action-button.approve {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.request-action-button.approve:hover { background: #bbf7d0; }
+
+.request-action-button.reject {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.request-action-button.reject:hover { background: #fecaca; }
+
+.request-empty {
+    text-align: center;
+    padding: 35px 15px;
+    color: #64748b;
+}
+
+.request-count {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.request-period-end { color: #64748b; }
+.request-reviewed { color: #94a3b8; }
+.request-no-results { display: none; }
+.requests-back-link { margin-top: 25px; }
+
+/* Tablet en mobiel */
+
+@media (max-width: 850px) {
+    .request-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .topbar {
+        height: auto;
+        min-height: 64px;
+        padding: 14px 18px;
+        align-items: flex-start;
+    }
+
+    .topbar nav {
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .topbar nav .user-greeting { display: none; }
+
+    .container {
+        margin: 25px auto;
+        padding: 0 14px;
+    }
+
+    .page-heading { align-items: flex-start; }
+
+    .page-heading .button {
+        white-space: nowrap;
+        padding: 10px 12px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .stat-card { padding: 19px 20px; }
+    .stat-card-top { margin-bottom: 15px; }
+    .stat-card .stat-value { font-size: 1.8rem; }
+    .calendar-card { padding: 10px; }
+
+    .fc .fc-toolbar {
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .fc .fc-toolbar-title { font-size: 1rem; }
+
+    .fc .fc-button {
+        padding: .35em .5em;
+        font-size: .75rem;
+    }
+
+    .fc .fc-daygrid-day-frame { min-height: 55px; }
+
+    .legend {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .week-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .form-grid { grid-template-columns: 1fr; }
+    .panel { padding: 17px; }
+    .auth-card { padding: 26px 22px; }
+}
+
+@media (max-width: 600px) {
+    dialog {
+        width: calc(100% - 24px);
+        max-height: 88vh;
+        padding: 21px;
+        border-radius: 16px;
+    }
+
+    .modal-heading {
+        margin-bottom: 22px;
+        padding-bottom: 16px;
+    }
+
+    .modal-heading h2 { font-size: 1.2rem; }
+
+    dialog .modal-actions { gap: 8px; }
+
+    dialog .modal-actions .button {
+        flex: 1;
+        padding: 10px 12px;
+        font-size: .82rem;
+    }
+
+    dialog .modal-actions .spacer { display: none; }
+    #deleteLeave { flex: 0 0 100%; }
+
+    .confirm-dialog {
+        width: calc(100% - 28px);
+        padding: 22px;
+        border-radius: 16px;
+    }
+
+    .confirm-dialog .modal-actions { flex-wrap: wrap; }
+    .confirm-dialog .modal-actions .spacer { display: none; }
+
+    .confirm-dialog .modal-actions .button {
+        flex: 1;
+        padding: 10px 12px;
+        font-size: .82rem;
+    }
+
+    .request-summary {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .request-summary-card { padding: 14px; }
+
+    .request-summary-card .summary-number { font-size: 24px; }
+
+    .requests-section { padding: 15px; }
+    .request-search { width: 100%; }
+    .requests-toolbar { align-items: stretch; }
+
+    .payout-card { margin-top: 50px; }
+}
+
+@media (max-width: 450px) {
+    .brand { font-size: 1rem; }
+
+    .topbar nav {
+        font-size: .8rem;
+        gap: 9px;
+    }
+
+    .topbar nav a { font-size: .8rem; }
+
+    .page-heading { flex-direction: column; }
+
+    .page-heading .button { align-self: stretch; }
+
+    .fc .fc-toolbar-chunk { display: flex; gap: 3px; }
+
+    .fc .fc-toolbar-chunk:nth-child(2) {
+        order: -1;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .fc .fc-daygrid-day-number { padding: 4px; }
+    .fc .fc-daygrid-day-frame { min-height: 42px; }
+
+    .page-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .section-heading h2 { margin: 0 0 5px; }
+}

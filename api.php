@@ -78,11 +78,15 @@ function working_minutes(
     string $workStartTime,
     string $workEndTime
 ): int {
-    $workStart = time_to_minutes($workStartTime);
-    $workEnd = time_to_minutes($workEndTime);
+    $end = min(
+        time_to_minutes($endTime),
+        time_to_minutes($workEndTime)
+    );
 
-    $start = max(time_to_minutes($startTime), $workStart);
-    $end = min(time_to_minutes($endTime), $workEnd);
+    // De ingevulde begintijd wordt nu rechtstreeks gebruikt.
+    // Hierdoor kan iemand bijvoorbeeld om 08:00 beginnen,
+    // ook als de normale begintijd op 08:45 staat.
+    $start = time_to_minutes($startTime);
 
     return max(0, $end - $start);
 }
@@ -137,6 +141,7 @@ function hours_for_range(
             continue;
         }
 
+        // Eén verlofdag: bereken volledig op basis van de tijden.
         if ($start === $end) {
             $minutes = working_minutes(
                 $startTime,
@@ -145,10 +150,11 @@ function hours_for_range(
                 $workEndTime
             );
 
-            $total += min($minutes / 60, $scheduledHours);
+            $total += $minutes / 60;
             continue;
         }
 
+        // Eerste verlofdag: vanaf de ingevulde begintijd.
         if ($date === $start) {
             $minutes = working_minutes(
                 $startTime,
@@ -157,10 +163,11 @@ function hours_for_range(
                 $workEndTime
             );
 
-            $total += min($minutes / 60, $scheduledHours);
+            $total += $minutes / 60;
             continue;
         }
 
+        // Laatste verlofdag: vanaf de normale begintijd.
         if ($date === $end) {
             $minutes = working_minutes(
                 $workStartTime,
@@ -169,16 +176,16 @@ function hours_for_range(
                 $workEndTime
             );
 
-            $total += min($minutes / 60, $scheduledHours);
+            $total += $minutes / 60;
             continue;
         }
 
+        // Tussenliggende werkdagen: normale geplande uren.
         $total += $scheduledHours;
     }
 
     return round($total, 2);
 }
-
 /*
 |--------------------------------------------------------------------------
 | Gebruiker- en toegangsfuncties
@@ -2078,17 +2085,14 @@ if ($action === 'save') {
     $workStartTime = employee_work_start($target);
     $workEndTime = employee_work_end($target);
 
-    if (!$isAppointment) {
-        if (
-            $startTime < $workStartTime ||
-            $endTime > $workEndTime
-        ) {
-            json_error(
-                'De tijden moeten binnen je normale werktijden vallen: '
-                . $workStartTime . ' tot ' . $workEndTime . '.'
-            );
-        }
+   if (!$isAppointment) {
+    if ($endTime > $workEndTime) {
+        json_error(
+            'De eindtijd mag niet later zijn dan je normale eindtijd: '
+            . $workEndTime . '.'
+        );
     }
+}
 
     /*
     |--------------------------------------------------------------------------

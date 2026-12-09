@@ -1,5 +1,4 @@
 
-
 <?php
 require_once __DIR__ . '/config.php';
 
@@ -59,12 +58,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($action === 'approve') {
 
                 if ($isPayout) {
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Verlofuitbetaling definitief opslaan
-                    |--------------------------------------------------------------------------
-                    */
-
                     $insert = $pdo->prepare(
                         'INSERT INTO leave_payouts (
                             user_id,
@@ -81,7 +74,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $request['note']
                     ]);
 
-                    // Een uitbetaling is geen kalenderboeking.
                     $entryId = null;
 
                     $title = 'Verlofuitbetaling goedgekeurd';
@@ -91,12 +83,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         ' is goedgekeurd.';
 
                 } else {
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Gewone verlof- of afspraakboeking aanmaken
-                    |--------------------------------------------------------------------------
-                    */
-
                     $insert = $pdo->prepare(
                         'INSERT INTO leave_entries (
                             user_id,
@@ -147,12 +133,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
 
             } else {
-                /*
-                |--------------------------------------------------------------------------
-                | Aanvraag afwijzen
-                |--------------------------------------------------------------------------
-                */
-
                 $update = $pdo->prepare(
                     "UPDATE leave_requests
                      SET status = 'rejected',
@@ -174,12 +154,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ? 'Je aanvraag voor een verlofuitbetaling is afgewezen. Je verlofsaldo is niet aangepast.'
                     : 'Je aanvraag voor ' . $request['start_date'] . ' is afgewezen.';
             }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Melding voor de medewerker aanmaken
-            |--------------------------------------------------------------------------
-            */
 
             $notification = $pdo->prepare(
                 'INSERT INTO notifications (
@@ -263,15 +237,51 @@ foreach ($requests as $request) {
     }
 }
 
+/*
+|--------------------------------------------------------------------------
+| Type labels en kleuren
+|--------------------------------------------------------------------------
+*/
+
 function request_type_label($type)
 {
     return match ($type) {
-        'leave' => 'Verlof',
-        'doctor' => 'Dokter',
-        'dentist' => 'Tandarts',
+        'leave' => 'Verlof opnemen',
+        'doctor' => 'Doktersbezoek',
+        'dentist' => 'Tandartsbezoek',
         'specialist' => 'Specialist',
-        'payout' => 'Verlofuitbetaling',
-        default => ucfirst($type)
+        'payout' => 'Verlofuren uitbetalen',
+        'sick' => 'Ziekmelding',
+        'time_credit' => 'Tijdtegoed',
+        default => ucfirst(str_replace('_', ' ', $type))
+    };
+}
+
+function request_type_class($type)
+{
+    return match ($type) {
+        'leave' => 'leave',
+        'doctor' => 'doctor',
+        'dentist' => 'dentist',
+        'specialist' => 'specialist',
+        'payout' => 'payout',
+        'sick' => 'sick',
+        'time_credit' => 'time-credit',
+        default => 'other'
+    };
+}
+
+function request_type_icon($type)
+{
+    return match ($type) {
+        'leave' => '🏖️',
+        'doctor' => '🩺',
+        'dentist' => '🦷',
+        'specialist' => '🏥',
+        'payout' => '💶',
+        'sick' => '🤒',
+        'time_credit' => '⏱️',
+        default => '📋'
     };
 }
 
@@ -310,250 +320,6 @@ function request_date_label($date)
     <title>Aanvragen beheren - Verlofuren</title>
 
     <link rel="stylesheet" href="assets/style.css">
-
-    <style>
-        .request-summary {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 16px;
-            margin: 25px 0;
-        }
-
-        .request-summary-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 20px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-        }
-
-        .request-summary-card .summary-label {
-            display: block;
-            color: #64748b;
-            font-size: 14px;
-            margin-bottom: 10px;
-        }
-
-        .request-summary-card .summary-number {
-            display: block;
-            font-size: 30px;
-            font-weight: 800;
-            color: #1e293b;
-        }
-
-        .request-summary-card.pending {
-            border-left: 4px solid #f59e0b;
-        }
-
-        .request-summary-card.approved {
-            border-left: 4px solid #16a34a;
-        }
-
-        .request-summary-card.rejected {
-            border-left: 4px solid #dc2626;
-        }
-
-        .requests-section {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 22px;
-            margin-top: 25px;
-        }
-
-        .requests-toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin: 20px 0;
-        }
-
-        .request-filters {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .request-filter {
-            border: 1px solid #e2e8f0;
-            background: #ffffff;
-            color: #475569;
-            border-radius: 8px;
-            padding: 9px 14px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .request-filter:hover {
-            background: #f8fafc;
-        }
-
-        .request-filter.active {
-            background: #4f46e5;
-            border-color: #4f46e5;
-            color: #ffffff;
-        }
-
-        .request-search {
-            width: 260px;
-            max-width: 100%;
-            padding: 10px 13px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 14px;
-        }
-
-        .requests-table-wrapper {
-            overflow-x: auto;
-            width: 100%;
-        }
-
-        .requests-table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 950px;
-        }
-
-        .requests-table th {
-            background: #f8fafc;
-            color: #64748b;
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            padding: 14px 12px;
-            text-align: left;
-            white-space: nowrap;
-        }
-
-        .requests-table td {
-            padding: 15px 12px;
-            border-bottom: 1px solid #e2e8f0;
-            color: #334155;
-            font-size: 14px;
-            vertical-align: middle;
-        }
-
-        .requests-table tbody tr:hover {
-            background: #f8fafc;
-        }
-
-        .requests-table tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        .employee-name {
-            font-weight: 700;
-            color: #1e293b;
-        }
-
-        .request-status {
-            display: inline-flex;
-            align-items: center;
-            padding: 6px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .request-status.pending {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .request-status.approved {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .request-status.rejected {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .request-actions {
-            display: flex;
-            gap: 7px;
-            align-items: center;
-            white-space: nowrap;
-        }
-
-        .request-action-button {
-            border: none;
-            border-radius: 7px;
-            padding: 8px 11px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .request-action-button.approve {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .request-action-button.approve:hover {
-            background: #bbf7d0;
-        }
-
-        .request-action-button.reject {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .request-action-button.reject:hover {
-            background: #fecaca;
-        }
-
-        .request-empty {
-            text-align: center;
-            padding: 35px 15px;
-            color: #64748b;
-        }
-
-        .request-count {
-            color: #64748b;
-            font-size: 13px;
-            margin-top: 12px;
-        }
-
-        @media (max-width: 850px) {
-            .request-summary {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 550px) {
-            .request-summary {
-                grid-template-columns: 1fr 1fr;
-                gap: 10px;
-            }
-
-            .request-summary-card {
-                padding: 14px;
-            }
-
-            .request-summary-card .summary-number {
-                font-size: 24px;
-            }
-
-            .requests-section {
-                padding: 15px;
-            }
-
-            .request-search {
-                width: 100%;
-            }
-
-            .requests-toolbar {
-                align-items: stretch;
-            }
-        }
-    </style>
 </head>
 
 <body>
@@ -704,7 +470,14 @@ function request_date_label($date)
                             </td>
 
                             <td>
-                                <?= e(request_type_label($request['booking_type'])) ?>
+                                <span class="request-type <?= e(request_type_class($request['booking_type'])) ?>">
+                                    <span>
+                                        <?= e(request_type_icon($request['booking_type'])) ?>
+                                    </span>
+                                    <span>
+                                        <?= e(request_type_label($request['booking_type'])) ?>
+                                    </span>
+                                </span>
                             </td>
 
                             <td>
@@ -712,7 +485,7 @@ function request_date_label($date)
 
                                 <?php if (!$isPayout && $request['end_date'] !== $request['start_date']): ?>
                                     <br>
-                                    <span style="color:#64748b;">
+                                    <span class="request-period-end">
                                         t/m <?= e(request_date_label($request['end_date'])) ?>
                                     </span>
                                 <?php endif; ?>
@@ -807,7 +580,7 @@ function request_date_label($date)
 
                                 <?php else: ?>
 
-                                    <span style="color:#94a3b8;">Beoordeeld</span>
+                                    <span class="request-reviewed">Beoordeeld</span>
 
                                 <?php endif; ?>
 
@@ -827,7 +600,7 @@ function request_date_label($date)
                 <?= count($requests) ?> aanvragen weergegeven
             </p>
 
-            <div class="request-empty" id="noSearchResults" style="display:none;">
+            <div class="request-empty request-no-results" id="noSearchResults">
                 Geen aanvragen gevonden.
             </div>
 
@@ -835,7 +608,7 @@ function request_date_label($date)
 
     </section>
 
-    <p style="margin-top:25px;">
+    <p class="requests-back-link">
         <a href="index.php" class="button">
             Terug naar dashboard
         </a>
