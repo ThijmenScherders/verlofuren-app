@@ -1,5 +1,4 @@
 
-
 <?php
 require_once __DIR__ . '/config.php';
 
@@ -59,12 +58,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($action === 'approve') {
 
                 if ($isPayout) {
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Verlofuitbetaling definitief opslaan
-                    |--------------------------------------------------------------------------
-                    */
-
                     $insert = $pdo->prepare(
                         'INSERT INTO leave_payouts (
                             user_id,
@@ -81,7 +74,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $request['note']
                     ]);
 
-                    // Een uitbetaling is geen kalenderboeking.
                     $entryId = null;
 
                     $title = 'Verlofuitbetaling goedgekeurd';
@@ -91,12 +83,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         ' is goedgekeurd.';
 
                 } else {
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Gewone verlof- of afspraakboeking aanmaken
-                    |--------------------------------------------------------------------------
-                    */
-
                     $insert = $pdo->prepare(
                         'INSERT INTO leave_entries (
                             user_id,
@@ -147,12 +133,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
 
             } else {
-                /*
-                |--------------------------------------------------------------------------
-                | Aanvraag afwijzen
-                |--------------------------------------------------------------------------
-                */
-
                 $update = $pdo->prepare(
                     "UPDATE leave_requests
                      SET status = 'rejected',
@@ -174,12 +154,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ? 'Je aanvraag voor een verlofuitbetaling is afgewezen. Je verlofsaldo is niet aangepast.'
                     : 'Je aanvraag voor ' . $request['start_date'] . ' is afgewezen.';
             }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Melding voor de medewerker aanmaken
-            |--------------------------------------------------------------------------
-            */
 
             $notification = $pdo->prepare(
                 'INSERT INTO notifications (
@@ -263,15 +237,51 @@ foreach ($requests as $request) {
     }
 }
 
+/*
+|--------------------------------------------------------------------------
+| Type labels en kleuren
+|--------------------------------------------------------------------------
+*/
+
 function request_type_label($type)
 {
     return match ($type) {
-        'leave' => 'Verlof',
-        'doctor' => 'Dokter',
-        'dentist' => 'Tandarts',
+        'leave' => 'Verlof opnemen',
+        'doctor' => 'Doktersbezoek',
+        'dentist' => 'Tandartsbezoek',
         'specialist' => 'Specialist',
-        'payout' => 'Verlofuitbetaling',
-        default => ucfirst($type)
+        'payout' => 'Verlofuren uitbetalen',
+        'sick' => 'Ziekmelding',
+        'time_credit' => 'Tijdtegoed',
+        default => ucfirst(str_replace('_', ' ', $type))
+    };
+}
+
+function request_type_class($type)
+{
+    return match ($type) {
+        'leave' => 'leave',
+        'doctor' => 'doctor',
+        'dentist' => 'dentist',
+        'specialist' => 'specialist',
+        'payout' => 'payout',
+        'sick' => 'sick',
+        'time_credit' => 'time-credit',
+        default => 'other'
+    };
+}
+
+function request_type_icon($type)
+{
+    return match ($type) {
+        'leave' => '🏖️',
+        'doctor' => '🩺',
+        'dentist' => '🦷',
+        'specialist' => '🏥',
+        'payout' => '💶',
+        'sick' => '🤒',
+        'time_credit' => '⏱️',
+        default => '📋'
     };
 }
 
@@ -448,6 +458,58 @@ function request_date_label($date)
         .employee-name {
             font-weight: 700;
             color: #1e293b;
+        }
+
+        /* Duidelijke labels voor aanvraagtypes */
+        .request-type {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 11px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .request-type.leave {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .request-type.payout {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .request-type.doctor {
+            background: #ffedd5;
+            color: #9a3412;
+        }
+
+        .request-type.dentist {
+            background: #f3e8ff;
+            color: #7e22ce;
+        }
+
+        .request-type.specialist {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+
+        .request-type.sick {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .request-type.time-credit {
+            background: #cffafe;
+            color: #155e75;
+        }
+
+        .request-type.other {
+            background: #f1f5f9;
+            color: #475569;
         }
 
         .request-status {
@@ -704,7 +766,14 @@ function request_date_label($date)
                             </td>
 
                             <td>
-                                <?= e(request_type_label($request['booking_type'])) ?>
+                                <span class="request-type <?= e(request_type_class($request['booking_type'])) ?>">
+                                    <span>
+                                        <?= e(request_type_icon($request['booking_type'])) ?>
+                                    </span>
+                                    <span>
+                                        <?= e(request_type_label($request['booking_type'])) ?>
+                                    </span>
+                                </span>
                             </td>
 
                             <td>
