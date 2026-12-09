@@ -613,12 +613,9 @@ function request_date_label($date)
             Terug naar dashboard
         </a>
     </p>
-
 </main>
-
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-
     const searchInput = document.getElementById('requestSearch');
     const tableBody = document.getElementById('requestsTableBody');
     const filterButtons = document.querySelectorAll('.request-filter');
@@ -696,9 +693,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     filterRequests();
-
 });
 </script>
-
 </body>
 </html>
