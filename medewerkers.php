@@ -6,6 +6,8 @@ require_admin($user);
 
 $error = '';
 
+$departments = db()->query('SELECT id, name FROM departments ORDER BY name')->fetchAll();
+
 $currentYear = (int)date('Y');
 $yearStart = $currentYear . '-01-01';
 $nextYearStart = ($currentYear + 1) . '-01-01';
@@ -19,11 +21,6 @@ $scheduleFields = [
     'saturday' => 'Zaterdag',
     'sunday' => 'Zondag'
 ];
-
-function valid_work_time(string $time): bool
-{
-    return (bool)preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $time);
-}
 
 /*
 |--------------------------------------------------------------------------
@@ -46,21 +43,67 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Het werknummer mag maximaal 50 tekens bevatten.';
     }
 
-    $workStartTime = trim($_POST['work_start_time'] ?? '08:45');
-    $workEndTime = trim($_POST['work_end_time'] ?? '16:30');
+    if ($action === 'create_department' && !$error) {
+        $departmentName = trim($_POST['department_name'] ?? '');
+        if ($departmentName === '' || mb_strlen($departmentName) > 100) {
+            $error = 'Vul een afdelingsnaam in van maximaal 100 tekens.';
+        } else {
+            try {
+                db()->prepare('INSERT INTO departments (name) VALUES (?)')->execute([$departmentName]);
+                set_flash('Afdeling is toegevoegd.');
+                redirect('medewerkers.php');
+            } catch (PDOException $e) {
+                $error = $e->getCode() === '23000' ? 'Deze afdeling bestaat al.' : 'Afdeling toevoegen is niet gelukt.';
+            }
+        }
+    }
 
-    if (!$error && (
-        !valid_work_time($workStartTime) ||
-        !valid_work_time($workEndTime) ||
-        $workEndTime <= $workStartTime
-    )) {
-        $error = 'Vul geldige werktijden in. De eindtijd moet later zijn dan de begintijd.';
+    if ($action === 'update_department' && !$error) {
+        $departmentId = filter_var($_POST['department_id'] ?? null, FILTER_VALIDATE_INT);
+        $departmentName = trim($_POST['department_name'] ?? '');
+        if (!$departmentId || $departmentId <= 0 || $departmentName === '' || mb_strlen($departmentName) > 100) {
+            $error = 'Vul een geldige afdelingsnaam in.';
+        } else {
+            try {
+                db()->prepare('UPDATE departments SET name = ? WHERE id = ?')->execute([$departmentName, $departmentId]);
+                set_flash('Afdeling is bijgewerkt.');
+                redirect('medewerkers.php');
+            } catch (PDOException $e) {
+                $error = $e->getCode() === '23000' ? 'Deze afdelingsnaam bestaat al.' : 'Afdeling wijzigen is niet gelukt.';
+            }
+        }
+    }
+
+    if ($action === 'delete_department' && !$error) {
+        $departmentId = filter_var($_POST['department_id'] ?? null, FILTER_VALIDATE_INT);
+        if (!$departmentId || $departmentId <= 0) {
+            $error = 'Ongeldige afdeling geselecteerd.';
+        } else {
+            try {
+                db()->beginTransaction();
+                db()->prepare('UPDATE users SET department_id = NULL WHERE department_id = ?')->execute([$departmentId]);
+                db()->prepare('DELETE FROM departments WHERE id = ?')->execute([$departmentId]);
+                db()->commit();
+                set_flash('Afdeling verwijderd. Medewerkers zijn niet verwijderd.');
+                redirect('medewerkers.php');
+            } catch (Throwable $e) {
+                if (db()->inTransaction()) db()->rollBack();
+                $error = 'Afdeling verwijderen is niet gelukt.';
+            }
+        }
     }
 
     if ($action === 'create' && !$error) {
         $name = trim($_POST['name'] ?? '');
         $email = strtolower(trim($_POST['email'] ?? ''));
         $password = $_POST['password'] ?? '';
+        $departmentId = filter_var($_POST['department_id'] ?? '', FILTER_VALIDATE_INT);
+        $departmentId = $departmentId && $departmentId > 0 ? $departmentId : null;
+        if ($departmentId !== null) {
+            $checkDepartment = db()->prepare('SELECT COUNT(*) FROM departments WHERE id = ?');
+            $checkDepartment->execute([$departmentId]);
+            if (!(int)$checkDepartment->fetchColumn()) $error = 'Selecteer een geldige afdeling.';
+        }
 
         $allowance = filter_var(
             $_POST['allowance_hours'] ?? null,
@@ -112,6 +155,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         email,
                         password_hash,
                         role,
+                        department_id,
                         work_number,
                         allowance_hours,
                         leave_day_hours,
@@ -121,11 +165,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         thursday_hours,
                         friday_hours,
                         saturday_hours,
-                        sunday_hours,
-                        work_start_time,
-                        work_end_time
+                        sunday_hours
                     ) VALUES (
-                        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
                     )'
                 );
 
@@ -134,6 +176,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $email,
                     password_hash($password, PASSWORD_DEFAULT),
                     'employee',
+                    $departmentId,
                     $workNumber,
                     $allowance,
                     $leaveDayHours,
@@ -143,9 +186,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $schedule['thursday_hours'],
                     $schedule['friday_hours'],
                     $schedule['saturday_hours'],
-                    $schedule['sunday_hours'],
-                    $workStartTime,
-                    $workEndTime
+                    $schedule['sunday_hours']
                 ]);
 
                 set_flash('Medewerker is succesvol aangemaakt.');
@@ -176,6 +217,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_POST['leave_day_hours'] ?? null,
             FILTER_VALIDATE_FLOAT
         );
+        $departmentId = filter_var($_POST['department_id'] ?? '', FILTER_VALIDATE_INT);
+        $departmentId = $departmentId && $departmentId > 0 ? $departmentId : null;
+        if ($departmentId !== null) {
+            $checkDepartment = db()->prepare('SELECT COUNT(*) FROM departments WHERE id = ?');
+            $checkDepartment->execute([$departmentId]);
+            if (!(int)$checkDepartment->fetchColumn()) $error = 'Selecteer een geldige afdeling.';
+        }
 
         if (!$id || $id <= 0) {
             $error = 'Ongeldige medewerker geselecteerd.';
@@ -211,7 +259,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $stmt = db()->prepare(
                     'UPDATE users
-                     SET work_number = ?,
+                     SET department_id = ?,
+                         work_number = ?,
                          allowance_hours = ?,
                          leave_day_hours = ?,
                          monday_hours = ?,
@@ -220,13 +269,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                          thursday_hours = ?,
                          friday_hours = ?,
                          saturday_hours = ?,
-                         sunday_hours = ?,
-                         work_start_time = ?,
-                         work_end_time = ?
+                         sunday_hours = ?
                      WHERE id = ?'
                 );
 
                 $stmt->execute([
+                    $departmentId,
                     $workNumber,
                     $allowance,
                     $leaveDayHours,
@@ -237,8 +285,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $schedule['friday_hours'],
                     $schedule['saturday_hours'],
                     $schedule['sunday_hours'],
-                    $workStartTime,
-                    $workEndTime,
                     $id
                 ]);
 
@@ -251,7 +297,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    if (!in_array($action, ['create', 'update'], true) && !$error) {
+    if (!in_array($action, ['create', 'update', 'create_department', 'update_department', 'delete_department'], true) && !$error) {
         $error = 'Ongeldige actie.';
     }
 }
@@ -286,6 +332,7 @@ $bridgeDate = get_bridge_day($currentYear);
 $employeesStmt = db()->prepare("
     SELECT
         u.*,
+        d.name AS department_name,
 
         COALESCE(
             (
@@ -320,6 +367,7 @@ $employeesStmt = db()->prepare("
         ) AS bridge_already_booked
 
     FROM users u
+    LEFT JOIN departments d ON d.id = u.department_id
     ORDER BY role DESC, name
 ");
 
@@ -373,7 +421,7 @@ $csrf = csrf_token();
             <p class="eyebrow">BEHEER</p>
             <h1>Medewerkers</h1>
             <p class="muted">
-                Maak accounts aan en stel saldo, werknummer, werktijden en werkrooster in.
+                Maak accounts aan en stel saldo, werknummer en werkrooster in.
             </p>
         </div>
     </div>
@@ -385,6 +433,38 @@ $csrf = csrf_token();
             <?= e($error) ?>
         </div>
     <?php endif; ?>
+
+    <!-- Afdelingen beheren -->
+    <section class="panel">
+        <h2>Afdelingen beheren</h2>
+        <form method="post" class="form-grid">
+            <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+            <input type="hidden" name="action" value="create_department">
+            <label>Nieuwe afdeling
+                <input name="department_name" maxlength="100" required placeholder="Naam afdeling">
+            </label>
+            <div style="align-self:end"><button class="button" type="submit">Afdeling toevoegen</button></div>
+        </form>
+        <?php foreach ($departments as $department): ?>
+            <div class="department-row" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:12px">
+                <form method="post" style="display:flex;gap:8px;align-items:end;flex:1;flex-wrap:wrap">
+                    <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+                    <input type="hidden" name="action" value="update_department">
+                    <input type="hidden" name="department_id" value="<?= (int)$department['id'] ?>">
+                    <label style="flex:1">Afdelingsnaam
+                        <input name="department_name" maxlength="100" required value="<?= e($department['name']) ?>">
+                    </label>
+                    <button class="button small-button" type="submit">Opslaan</button>
+                </form>
+                <form method="post" onsubmit="return confirm('Afdeling verwijderen? Medewerkers blijven bestaan, maar krijgen geen afdeling.');">
+                    <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+                    <input type="hidden" name="action" value="delete_department">
+                    <input type="hidden" name="department_id" value="<?= (int)$department['id'] ?>">
+                    <button class="button small-button" type="submit">Verwijderen</button>
+                </form>
+            </div>
+        <?php endforeach; ?>
+    </section>
 
     <!-- Nieuwe medewerker -->
 
@@ -402,7 +482,11 @@ $csrf = csrf_token();
                 <label>
                     Naam
 
-                    <input name="name" required maxlength="120">
+                    <input
+                        name="name"
+                        required
+                        maxlength="120"
+                    >
                 </label>
 
                 <label>
@@ -413,6 +497,16 @@ $csrf = csrf_token();
                         maxlength="50"
                         placeholder="Bijvoorbeeld 1024"
                     >
+                </label>
+
+                <label>
+                    Afdeling
+                    <select name="department_id">
+                        <option value="">Geen afdeling</option>
+                        <?php foreach ($departments as $department): ?>
+                            <option value="<?= (int)$department['id'] ?>"><?= e($department['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
                 </label>
 
             </div>
@@ -466,38 +560,6 @@ $csrf = csrf_token();
                     required
                 >
             </label>
-
-            <h3>Werktijden</h3>
-
-            <p class="muted small">
-                Stel de normale begin- en eindtijd van deze medewerker in.
-            </p>
-
-            <div class="form-grid">
-
-                <label>
-                    Begintijd
-
-                    <input
-                        type="time"
-                        name="work_start_time"
-                        value="08:45"
-                        required
-                    >
-                </label>
-
-                <label>
-                    Eindtijd
-
-                    <input
-                        type="time"
-                        name="work_end_time"
-                        value="16:30"
-                        required
-                    >
-                </label>
-
-            </div>
 
             <h3>Werkuren per dag</h3>
 
@@ -589,15 +651,18 @@ $csrf = csrf_token();
                         $roleLabel = $emp['role'] === 'admin'
                             ? 'Beheerder'
                             : 'Medewerker';
-
-                        $workStart = substr((string)($emp['work_start_time'] ?? '08:45:00'), 0, 5);
-                        $workEnd = substr((string)($emp['work_end_time'] ?? '16:30:00'), 0, 5);
                         ?>
 
                         <tr>
 
                             <td>
-                                <strong><?= e($emp['name']) ?></strong>
+                                <strong>
+                                    <?= e($emp['name']) ?>
+                                </strong>
+                                <br>
+                                <span class="muted small">
+                                    <?= !empty($emp['department_name']) ? e($emp['department_name']) : 'Geen afdeling' ?>
+                                </span>
 
                                 <br>
 
@@ -612,12 +677,6 @@ $csrf = csrf_token();
                                     <?= !empty($emp['work_number'])
                                         ? e($emp['work_number'])
                                         : 'Niet ingevuld' ?>
-                                </span>
-
-                                <br>
-
-                                <span class="muted small">
-                                    Werktijden: <?= e($workStart) ?> - <?= e($workEnd) ?>
                                 </span>
                             </td>
 
@@ -653,7 +712,10 @@ $csrf = csrf_token();
 
                                         <summary>Wijzigen</summary>
 
-                                        <form method="post" class="compact-form">
+                                        <form
+                                            method="post"
+                                            class="compact-form"
+                                        >
 
                                             <input
                                                 type="hidden"
@@ -672,6 +734,16 @@ $csrf = csrf_token();
                                                 name="id"
                                                 value="<?= (int)$emp['id'] ?>"
                                             >
+
+                                            <label>
+                                                Afdeling
+                                                <select name="department_id">
+                                                    <option value="">Geen afdeling</option>
+                                                    <?php foreach ($departments as $department): ?>
+                                                        <option value="<?= (int)$department['id'] ?>" <?= (int)($emp['department_id'] ?? 0) === (int)$department['id'] ? 'selected' : '' ?>><?= e($department['name']) ?></option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                            </label>
 
                                             <label>
                                                 Werknummer
@@ -712,36 +784,6 @@ $csrf = csrf_token();
                                                     required
                                                 >
                                             </label>
-
-                                            <h4>Werktijden</h4>
-
-                                            <div class="form-grid">
-
-                                                <label>
-                                                    Begintijd
-
-                                                    <input
-                                                        type="time"
-                                                        name="work_start_time"
-                                                        value="<?= e($workStart) ?>"
-                                                        required
-                                                    >
-                                                </label>
-
-                                                <label>
-                                                    Eindtijd
-
-                                                    <input
-                                                        type="time"
-                                                        name="work_end_time"
-                                                        value="<?= e($workEnd) ?>"
-                                                        required
-                                                    >
-                                                </label>
-
-                                            </div>
-
-                                            <h4>Werkuren per dag</h4>
 
                                             <div class="week-grid">
 
@@ -796,3 +838,4 @@ $csrf = csrf_token();
 
 </body>
 </html>
+
