@@ -8,14 +8,6 @@ $error = '';
 
 $allDepartments = db()->query('SELECT id, name FROM departments ORDER BY name')->fetchAll();
 
-$departmentsPerPage = 5;
-$totalDepartments = count($allDepartments);
-$totalDepartmentPages = max(1, (int)ceil($totalDepartments / $departmentsPerPage));
-$departmentPage = filter_input(INPUT_GET, 'department_page', FILTER_VALIDATE_INT);
-$departmentPage = $departmentPage && $departmentPage > 0 ? $departmentPage : 1;
-$departmentPage = min($departmentPage, $totalDepartmentPages);
-$departmentOffset = ($departmentPage - 1) * $departmentsPerPage;
-$departments = array_slice($allDepartments, $departmentOffset, $departmentsPerPage);
 
 $currentYear = (int)date('Y');
 $yearStart = $currentYear . '-01-01';
@@ -50,56 +42,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($workNumber !== null && mb_strlen($workNumber) > 50) {
         $error = 'Het werknummer mag maximaal 50 tekens bevatten.';
-    }
-
-    if ($action === 'create_department' && !$error) {
-        $departmentName = trim($_POST['department_name'] ?? '');
-        if ($departmentName === '' || mb_strlen($departmentName) > 100) {
-            $error = 'Vul een afdelingsnaam in van maximaal 100 tekens.';
-        } else {
-            try {
-                db()->prepare('INSERT INTO departments (name) VALUES (?)')->execute([$departmentName]);
-                set_flash('Afdeling is toegevoegd.');
-                redirect('medewerkers.php');
-            } catch (PDOException $e) {
-                $error = $e->getCode() === '23000' ? 'Deze afdeling bestaat al.' : 'Afdeling toevoegen is niet gelukt.';
-            }
-        }
-    }
-
-    if ($action === 'update_department' && !$error) {
-        $departmentId = filter_var($_POST['department_id'] ?? null, FILTER_VALIDATE_INT);
-        $departmentName = trim($_POST['department_name'] ?? '');
-        if (!$departmentId || $departmentId <= 0 || $departmentName === '' || mb_strlen($departmentName) > 100) {
-            $error = 'Vul een geldige afdelingsnaam in.';
-        } else {
-            try {
-                db()->prepare('UPDATE departments SET name = ? WHERE id = ?')->execute([$departmentName, $departmentId]);
-                set_flash('Afdeling is bijgewerkt.');
-                redirect('medewerkers.php');
-            } catch (PDOException $e) {
-                $error = $e->getCode() === '23000' ? 'Deze afdelingsnaam bestaat al.' : 'Afdeling wijzigen is niet gelukt.';
-            }
-        }
-    }
-
-    if ($action === 'delete_department' && !$error) {
-        $departmentId = filter_var($_POST['department_id'] ?? null, FILTER_VALIDATE_INT);
-        if (!$departmentId || $departmentId <= 0) {
-            $error = 'Ongeldige afdeling geselecteerd.';
-        } else {
-            try {
-                db()->beginTransaction();
-                db()->prepare('UPDATE users SET department_id = NULL WHERE department_id = ?')->execute([$departmentId]);
-                db()->prepare('DELETE FROM departments WHERE id = ?')->execute([$departmentId]);
-                db()->commit();
-                set_flash('Afdeling verwijderd. Medewerkers zijn niet verwijderd.');
-                redirect('medewerkers.php');
-            } catch (Throwable $e) {
-                if (db()->inTransaction()) db()->rollBack();
-                $error = 'Afdeling verwijderen is niet gelukt.';
-            }
-        }
     }
 
     if ($action === 'create' && !$error) {
@@ -306,7 +248,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    if (!in_array($action, ['create', 'update', 'create_department', 'update_department', 'delete_department'], true) && !$error) {
+    if (!in_array($action, ['create', 'update'], true) && !$error) {
         $error = 'Ongeldige actie.';
     }
 }
@@ -417,6 +359,8 @@ $csrf = csrf_token();
 
     <nav>
         <a href="index.php">Kalender</a>
+        <a href="medewerkers.php">Medewerkers</a>
+        <a href="afdelingen.php">Afdelingen</a>
         <a href="export.php">Export CSV</a>
         <a href="logout.php">Uitloggen</a>
     </nav>
@@ -442,91 +386,6 @@ $csrf = csrf_token();
             <?= e($error) ?>
         </div>
     <?php endif; ?>
-
-    <!-- Afdelingen beheren -->
-    <section class="panel departments-panel">
-        <div class="departments-heading">
-            <div>
-                <h2>Afdelingen beheren</h2>
-                <p class="muted small">Voeg afdelingen toe of wijzig en verwijder bestaande afdelingen.</p>
-            </div>
-            <span class="department-count">
-                <?= $totalDepartments ?> afdelingen
-            </span>
-        </div>
-
-        <form method="post" class="department-create-form">
-            <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-            <input type="hidden" name="action" value="create_department">
-
-            <label>
-                Nieuwe afdeling
-                <input name="department_name" maxlength="100" required placeholder="Bijvoorbeeld: Verkoop">
-            </label>
-
-            <button class="button" type="submit">+ Afdeling toevoegen</button>
-        </form>
-
-        <div class="department-list">
-            <?php foreach ($departments as $department): ?>
-                <div class="department-row">
-                    <form method="post" class="department-edit-form">
-                        <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-                        <input type="hidden" name="action" value="update_department">
-                        <input type="hidden" name="department_id" value="<?= (int)$department['id'] ?>">
-
-                        <label>
-                            Afdelingsnaam
-                            <input name="department_name" maxlength="100" required value="<?= e($department['name']) ?>">
-                        </label>
-
-                        <button class="button small-button department-save" type="submit">Opslaan</button>
-                    </form>
-
-                    <form method="post" class="department-delete-form" onsubmit="return confirm('Afdeling verwijderen? Medewerkers blijven bestaan, maar krijgen geen afdeling.');">
-                        <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-                        <input type="hidden" name="action" value="delete_department">
-                        <input type="hidden" name="department_id" value="<?= (int)$department['id'] ?>">
-                        <button class="button small-button department-delete" type="submit">Verwijderen</button>
-                    </form>
-                </div>
-            <?php endforeach; ?>
-
-            <?php if (empty($allDepartments)): ?>
-                <p class="department-empty">Er zijn nog geen afdelingen aangemaakt.</p>
-            <?php endif; ?>
-        </div>
-
-        <?php if ($totalDepartmentPages > 1): ?>
-            <nav class="department-pagination" aria-label="Navigatie afdelingen">
-                <span class="department-pagination-info">
-                    Pagina <?= $departmentPage ?> van <?= $totalDepartmentPages ?>
-                </span>
-
-                <div class="department-pagination-pages">
-                    <?php if ($departmentPage > 1): ?>
-                        <a class="department-page-link department-page-arrow"
-                           href="?department_page=<?= $departmentPage - 1 ?>"
-                           aria-label="Vorige pagina">&lsaquo;</a>
-                    <?php endif; ?>
-
-                    <?php for ($page = 1; $page <= $totalDepartmentPages; $page++): ?>
-                        <a class="department-page-link <?= $page === $departmentPage ? 'active' : '' ?>"
-                           href="?department_page=<?= $page ?>"
-                           <?= $page === $departmentPage ? 'aria-current="page"' : '' ?>>
-                            <?= $page ?>
-                        </a>
-                    <?php endfor; ?>
-
-                    <?php if ($departmentPage < $totalDepartmentPages): ?>
-                        <a class="department-page-link department-page-arrow"
-                           href="?department_page=<?= $departmentPage + 1 ?>"
-                           aria-label="Volgende pagina">&rsaquo;</a>
-                    <?php endif; ?>
-                </div>
-            </nav>
-        <?php endif; ?>
-    </section>
 
     <!-- Nieuwe medewerker -->
 

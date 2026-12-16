@@ -344,6 +344,7 @@ function request_date_label($date)
 
         <a href="medewerkers.php">Medewerkers</a>
         <a href="admin.php">Aanvragen</a>
+        <a href="afdelingen.php">Afdelingen</a>
         <a href="export.php">Export CSV</a>
         <a href="logout.php">Uitloggen</a>
     </nav>
