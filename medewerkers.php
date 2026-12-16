@@ -6,7 +6,8 @@ require_admin($user);
 
 $error = '';
 
-$departments = db()->query('SELECT id, name FROM departments ORDER BY name')->fetchAll();
+$allDepartments = db()->query('SELECT id, name FROM departments ORDER BY name')->fetchAll();
+
 
 $currentYear = (int)date('Y');
 $yearStart = $currentYear . '-01-01';
@@ -41,56 +42,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($workNumber !== null && mb_strlen($workNumber) > 50) {
         $error = 'Het werknummer mag maximaal 50 tekens bevatten.';
-    }
-
-    if ($action === 'create_department' && !$error) {
-        $departmentName = trim($_POST['department_name'] ?? '');
-        if ($departmentName === '' || mb_strlen($departmentName) > 100) {
-            $error = 'Vul een afdelingsnaam in van maximaal 100 tekens.';
-        } else {
-            try {
-                db()->prepare('INSERT INTO departments (name) VALUES (?)')->execute([$departmentName]);
-                set_flash('Afdeling is toegevoegd.');
-                redirect('medewerkers.php');
-            } catch (PDOException $e) {
-                $error = $e->getCode() === '23000' ? 'Deze afdeling bestaat al.' : 'Afdeling toevoegen is niet gelukt.';
-            }
-        }
-    }
-
-    if ($action === 'update_department' && !$error) {
-        $departmentId = filter_var($_POST['department_id'] ?? null, FILTER_VALIDATE_INT);
-        $departmentName = trim($_POST['department_name'] ?? '');
-        if (!$departmentId || $departmentId <= 0 || $departmentName === '' || mb_strlen($departmentName) > 100) {
-            $error = 'Vul een geldige afdelingsnaam in.';
-        } else {
-            try {
-                db()->prepare('UPDATE departments SET name = ? WHERE id = ?')->execute([$departmentName, $departmentId]);
-                set_flash('Afdeling is bijgewerkt.');
-                redirect('medewerkers.php');
-            } catch (PDOException $e) {
-                $error = $e->getCode() === '23000' ? 'Deze afdelingsnaam bestaat al.' : 'Afdeling wijzigen is niet gelukt.';
-            }
-        }
-    }
-
-    if ($action === 'delete_department' && !$error) {
-        $departmentId = filter_var($_POST['department_id'] ?? null, FILTER_VALIDATE_INT);
-        if (!$departmentId || $departmentId <= 0) {
-            $error = 'Ongeldige afdeling geselecteerd.';
-        } else {
-            try {
-                db()->beginTransaction();
-                db()->prepare('UPDATE users SET department_id = NULL WHERE department_id = ?')->execute([$departmentId]);
-                db()->prepare('DELETE FROM departments WHERE id = ?')->execute([$departmentId]);
-                db()->commit();
-                set_flash('Afdeling verwijderd. Medewerkers zijn niet verwijderd.');
-                redirect('medewerkers.php');
-            } catch (Throwable $e) {
-                if (db()->inTransaction()) db()->rollBack();
-                $error = 'Afdeling verwijderen is niet gelukt.';
-            }
-        }
     }
 
     if ($action === 'create' && !$error) {
@@ -297,7 +248,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    if (!in_array($action, ['create', 'update', 'create_department', 'update_department', 'delete_department'], true) && !$error) {
+    if (!in_array($action, ['create', 'update'], true) && !$error) {
         $error = 'Ongeldige actie.';
     }
 }
@@ -408,6 +359,8 @@ $csrf = csrf_token();
 
     <nav>
         <a href="index.php">Kalender</a>
+        <a href="medewerkers.php">Medewerkers</a>
+        <a href="afdelingen.php">Afdelingen</a>
         <a href="export.php">Export CSV</a>
         <a href="logout.php">Uitloggen</a>
     </nav>
@@ -433,38 +386,6 @@ $csrf = csrf_token();
             <?= e($error) ?>
         </div>
     <?php endif; ?>
-
-    <!-- Afdelingen beheren -->
-    <section class="panel">
-        <h2>Afdelingen beheren</h2>
-        <form method="post" class="form-grid">
-            <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-            <input type="hidden" name="action" value="create_department">
-            <label>Nieuwe afdeling
-                <input name="department_name" maxlength="100" required placeholder="Naam afdeling">
-            </label>
-            <div style="align-self:end"><button class="button" type="submit">Afdeling toevoegen</button></div>
-        </form>
-        <?php foreach ($departments as $department): ?>
-            <div class="department-row" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:12px">
-                <form method="post" style="display:flex;gap:8px;align-items:end;flex:1;flex-wrap:wrap">
-                    <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-                    <input type="hidden" name="action" value="update_department">
-                    <input type="hidden" name="department_id" value="<?= (int)$department['id'] ?>">
-                    <label style="flex:1">Afdelingsnaam
-                        <input name="department_name" maxlength="100" required value="<?= e($department['name']) ?>">
-                    </label>
-                    <button class="button small-button" type="submit">Opslaan</button>
-                </form>
-                <form method="post" onsubmit="return confirm('Afdeling verwijderen? Medewerkers blijven bestaan, maar krijgen geen afdeling.');">
-                    <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-                    <input type="hidden" name="action" value="delete_department">
-                    <input type="hidden" name="department_id" value="<?= (int)$department['id'] ?>">
-                    <button class="button small-button" type="submit">Verwijderen</button>
-                </form>
-            </div>
-        <?php endforeach; ?>
-    </section>
 
     <!-- Nieuwe medewerker -->
 
@@ -503,7 +424,7 @@ $csrf = csrf_token();
                     Afdeling
                     <select name="department_id">
                         <option value="">Geen afdeling</option>
-                        <?php foreach ($departments as $department): ?>
+                        <?php foreach ($allDepartments as $department): ?>
                             <option value="<?= (int)$department['id'] ?>"><?= e($department['name']) ?></option>
                         <?php endforeach; ?>
                     </select>
@@ -739,7 +660,7 @@ $csrf = csrf_token();
                                                 Afdeling
                                                 <select name="department_id">
                                                     <option value="">Geen afdeling</option>
-                                                    <?php foreach ($departments as $department): ?>
+                                                    <?php foreach ($allDepartments as $department): ?>
                                                         <option value="<?= (int)$department['id'] ?>" <?= (int)($emp['department_id'] ?? 0) === (int)$department['id'] ? 'selected' : '' ?>><?= e($department['name']) ?></option>
                                                     <?php endforeach; ?>
                                                 </select>
@@ -838,4 +759,3 @@ $csrf = csrf_token();
 
 </body>
 </html>
-

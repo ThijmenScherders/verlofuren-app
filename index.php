@@ -252,6 +252,7 @@ $roleLabel = $user['role'] === 'admin'
 
         <?php if ($user['role'] === 'admin'): ?>
             <a href="medewerkers.php">Medewerkers</a>
+            <a href="afdelingen.php">Afdelingen</a>
             <a href="admin.php">Aanvragen</a>
         <?php endif; ?>
 
