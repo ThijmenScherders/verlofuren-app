@@ -435,35 +435,58 @@ $csrf = csrf_token();
     <?php endif; ?>
 
     <!-- Afdelingen beheren -->
-    <section class="panel">
-        <h2>Afdelingen beheren</h2>
-        <form method="post" class="form-grid">
+    <section class="panel departments-panel">
+        <div class="departments-heading">
+            <div>
+                <h2>Afdelingen beheren</h2>
+                <p class="muted small">Voeg afdelingen toe of wijzig en verwijder bestaande afdelingen.</p>
+            </div>
+            <span class="department-count">
+                <?= count($departments) ?> afdelingen
+            </span>
+        </div>
+
+        <form method="post" class="department-create-form">
             <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
             <input type="hidden" name="action" value="create_department">
-            <label>Nieuwe afdeling
-                <input name="department_name" maxlength="100" required placeholder="Naam afdeling">
+
+            <label>
+                Nieuwe afdeling
+                <input name="department_name" maxlength="100" required placeholder="Bijvoorbeeld: Verkoop">
             </label>
-            <div style="align-self:end"><button class="button" type="submit">Afdeling toevoegen</button></div>
+
+            <button class="button" type="submit">+ Afdeling toevoegen</button>
         </form>
-        <?php foreach ($departments as $department): ?>
-            <div class="department-row" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:12px">
-                <form method="post" style="display:flex;gap:8px;align-items:end;flex:1;flex-wrap:wrap">
-                    <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-                    <input type="hidden" name="action" value="update_department">
-                    <input type="hidden" name="department_id" value="<?= (int)$department['id'] ?>">
-                    <label style="flex:1">Afdelingsnaam
-                        <input name="department_name" maxlength="100" required value="<?= e($department['name']) ?>">
-                    </label>
-                    <button class="button small-button" type="submit">Opslaan</button>
-                </form>
-                <form method="post" onsubmit="return confirm('Afdeling verwijderen? Medewerkers blijven bestaan, maar krijgen geen afdeling.');">
-                    <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
-                    <input type="hidden" name="action" value="delete_department">
-                    <input type="hidden" name="department_id" value="<?= (int)$department['id'] ?>">
-                    <button class="button small-button" type="submit">Verwijderen</button>
-                </form>
-            </div>
-        <?php endforeach; ?>
+
+        <div class="department-list">
+            <?php foreach ($departments as $department): ?>
+                <div class="department-row">
+                    <form method="post" class="department-edit-form">
+                        <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+                        <input type="hidden" name="action" value="update_department">
+                        <input type="hidden" name="department_id" value="<?= (int)$department['id'] ?>">
+
+                        <label>
+                            Afdelingsnaam
+                            <input name="department_name" maxlength="100" required value="<?= e($department['name']) ?>">
+                        </label>
+
+                        <button class="button small-button department-save" type="submit">Opslaan</button>
+                    </form>
+
+                    <form method="post" class="department-delete-form" onsubmit="return confirm('Afdeling verwijderen? Medewerkers blijven bestaan, maar krijgen geen afdeling.');">
+                        <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+                        <input type="hidden" name="action" value="delete_department">
+                        <input type="hidden" name="department_id" value="<?= (int)$department['id'] ?>">
+                        <button class="button small-button department-delete" type="submit">Verwijderen</button>
+                    </form>
+                </div>
+            <?php endforeach; ?>
+
+            <?php if (empty($departments)): ?>
+                <p class="department-empty">Er zijn nog geen afdelingen aangemaakt.</p>
+            <?php endif; ?>
+        </div>
     </section>
 
     <!-- Nieuwe medewerker -->
