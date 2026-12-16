@@ -6,7 +6,16 @@ require_admin($user);
 
 $error = '';
 
-$departments = db()->query('SELECT id, name FROM departments ORDER BY name')->fetchAll();
+$allDepartments = db()->query('SELECT id, name FROM departments ORDER BY name')->fetchAll();
+
+$departmentsPerPage = 5;
+$totalDepartments = count($allDepartments);
+$totalDepartmentPages = max(1, (int)ceil($totalDepartments / $departmentsPerPage));
+$departmentPage = filter_input(INPUT_GET, 'department_page', FILTER_VALIDATE_INT);
+$departmentPage = $departmentPage && $departmentPage > 0 ? $departmentPage : 1;
+$departmentPage = min($departmentPage, $totalDepartmentPages);
+$departmentOffset = ($departmentPage - 1) * $departmentsPerPage;
+$departments = array_slice($allDepartments, $departmentOffset, $departmentsPerPage);
 
 $currentYear = (int)date('Y');
 $yearStart = $currentYear . '-01-01';
@@ -442,7 +451,7 @@ $csrf = csrf_token();
                 <p class="muted small">Voeg afdelingen toe of wijzig en verwijder bestaande afdelingen.</p>
             </div>
             <span class="department-count">
-                <?= count($departments) ?> afdelingen
+                <?= $totalDepartments ?> afdelingen
             </span>
         </div>
 
@@ -483,10 +492,40 @@ $csrf = csrf_token();
                 </div>
             <?php endforeach; ?>
 
-            <?php if (empty($departments)): ?>
+            <?php if (empty($allDepartments)): ?>
                 <p class="department-empty">Er zijn nog geen afdelingen aangemaakt.</p>
             <?php endif; ?>
         </div>
+
+        <?php if ($totalDepartmentPages > 1): ?>
+            <nav class="department-pagination" aria-label="Navigatie afdelingen">
+                <span class="department-pagination-info">
+                    Pagina <?= $departmentPage ?> van <?= $totalDepartmentPages ?>
+                </span>
+
+                <div class="department-pagination-pages">
+                    <?php if ($departmentPage > 1): ?>
+                        <a class="department-page-link department-page-arrow"
+                           href="?department_page=<?= $departmentPage - 1 ?>"
+                           aria-label="Vorige pagina">&lsaquo;</a>
+                    <?php endif; ?>
+
+                    <?php for ($page = 1; $page <= $totalDepartmentPages; $page++): ?>
+                        <a class="department-page-link <?= $page === $departmentPage ? 'active' : '' ?>"
+                           href="?department_page=<?= $page ?>"
+                           <?= $page === $departmentPage ? 'aria-current="page"' : '' ?>>
+                            <?= $page ?>
+                        </a>
+                    <?php endfor; ?>
+
+                    <?php if ($departmentPage < $totalDepartmentPages): ?>
+                        <a class="department-page-link department-page-arrow"
+                           href="?department_page=<?= $departmentPage + 1 ?>"
+                           aria-label="Volgende pagina">&rsaquo;</a>
+                    <?php endif; ?>
+                </div>
+            </nav>
+        <?php endif; ?>
     </section>
 
     <!-- Nieuwe medewerker -->
@@ -526,7 +565,7 @@ $csrf = csrf_token();
                     Afdeling
                     <select name="department_id">
                         <option value="">Geen afdeling</option>
-                        <?php foreach ($departments as $department): ?>
+                        <?php foreach ($allDepartments as $department): ?>
                             <option value="<?= (int)$department['id'] ?>"><?= e($department['name']) ?></option>
                         <?php endforeach; ?>
                     </select>
@@ -762,7 +801,7 @@ $csrf = csrf_token();
                                                 Afdeling
                                                 <select name="department_id">
                                                     <option value="">Geen afdeling</option>
-                                                    <?php foreach ($departments as $department): ?>
+                                                    <?php foreach ($allDepartments as $department): ?>
                                                         <option value="<?= (int)$department['id'] ?>" <?= (int)($emp['department_id'] ?? 0) === (int)$department['id'] ? 'selected' : '' ?>><?= e($department['name']) ?></option>
                                                     <?php endforeach; ?>
                                                 </select>
@@ -861,4 +900,3 @@ $csrf = csrf_token();
 
 </body>
 </html>
-

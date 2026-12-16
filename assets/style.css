@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
 
 :root {
@@ -1707,5 +1708,75 @@ dialog .modal-actions .button.secondary:hover { background: #e2e8f0; }
     .department-delete-form,
     .department-delete-form button {
         width: 100%;
+    }
+}
+
+
+/* Paginanavigatie afdelingen */
+.department-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 17px;
+    border-top: 1px solid var(--line);
+}
+
+.department-pagination-info {
+    color: var(--muted);
+    font-size: .84rem;
+}
+
+.department-pagination-pages {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.department-page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #fff;
+    color: #475569;
+    text-decoration: none;
+    font-size: .88rem;
+    font-weight: 700;
+    transition: .18s ease;
+}
+
+.department-page-link:hover {
+    border-color: #c7d2fe;
+    background: #eef2ff;
+    color: #4338ca;
+}
+
+.department-page-link.active {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 3px 8px rgba(79, 70, 229, .18);
+}
+
+.department-page-arrow {
+    font-size: 1.25rem;
+}
+
+@media (max-width: 600px) {
+    .department-pagination {
+        align-items: center;
+        flex-direction: column;
+    }
+
+    .department-pagination-pages {
+        justify-content: center;
+        flex-wrap: wrap;
     }
 }
