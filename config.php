@@ -38,7 +38,6 @@ const APP_CALENDAR_HEIGHT = 'auto';
 // CENTRALE BEVEILIGING
 // ==========================================
 
-// Bevat sessiebeveiliging, CSRF, cookies en headers.
 require_once __DIR__ . '/security.php';
 
 
@@ -56,12 +55,11 @@ const DB_PASS = '';
 // DATABASEVERBINDING
 // ==========================================
 
-function db(): PDO {
-
+function db(): PDO
+{
     static $pdo = null;
 
     if ($pdo === null) {
-
         $dsn = 'mysql:host=' . DB_HOST .
             ';dbname=' . DB_NAME .
             ';charset=utf8mb4';
@@ -81,8 +79,8 @@ function db(): PDO {
 // VEILIGE HTML-UITVOER
 // ==========================================
 
-function e(?string $value): string {
-
+function e(?string $value): string
+{
     return htmlspecialchars(
         $value ?? '',
         ENT_QUOTES | ENT_SUBSTITUTE,
@@ -92,162 +90,25 @@ function e(?string $value): string {
 
 
 // ==========================================
-// GEBRUIKER OPHALEN
-// ==========================================
-
-function current_user(): ?array {
-
-    // Controleer eerst de bestaande sessie.
-    if (!empty($_SESSION['user_id'])) {
-
-        $stmt = db()->prepare(
-            'SELECT
-                id,
-                name,
-                email,
-                role,
-                work_number,
-                allowance_hours,
-                leave_day_hours,
-                monday_hours,
-                tuesday_hours,
-                wednesday_hours,
-                thursday_hours,
-                friday_hours,
-                saturday_hours,
-                sunday_hours
-             FROM users
-             WHERE id = ?'
-        );
-
-        $stmt->execute([$_SESSION['user_id']]);
-        $user = $stmt->fetch();
-
-        if ($user) {
-            return $user;
-        }
-
-        unset($_SESSION['user_id']);
-    }
-
-
-    // Controleer daarna de remember-me-cookie.
-    $cookie = $_COOKIE[REMEMBER_COOKIE] ?? '';
-
-    if (
-        is_string($cookie) &&
-        preg_match('/^[a-f0-9]{64}$/', $cookie)
-    ) {
-
-        $stmt = db()->prepare(
-            'SELECT id
-             FROM users
-             WHERE remember_token_hash = ?
-               AND remember_expires > NOW()'
-        );
-
-        $stmt->execute([hash('sha256', $cookie)]);
-        $row = $stmt->fetch();
-
-        if ($row) {
-
-            // Maak een nieuwe sessie-ID aan.
-            session_regenerate_id(true);
-
-            $_SESSION['user_id'] = (int)$row['id'];
-
-            $stmt = db()->prepare(
-                'SELECT
-                    id,
-                    name,
-                    email,
-                    role,
-                    work_number,
-                    allowance_hours,
-                    leave_day_hours,
-                    monday_hours,
-                    tuesday_hours,
-                    wednesday_hours,
-                    thursday_hours,
-                    friday_hours,
-                    saturday_hours,
-                    sunday_hours
-                 FROM users
-                 WHERE id = ?'
-            );
-
-            $stmt->execute([$_SESSION['user_id']]);
-
-            $user = $stmt->fetch();
-
-            if ($user) {
-                return $user;
-            }
-
-            unset($_SESSION['user_id']);
-        }
-
-        // Ongeldige cookie verwijderen.
-        security_delete_cookie(REMEMBER_COOKIE);
-    }
-
-    return null;
-}
-
-
-// ==========================================
-// LOGINCONTROLE
-// ==========================================
-
-function require_login(): array {
-
-    $user = current_user();
-
-    if (!$user) {
-        header('Location: login.php');
-        exit;
-    }
-
-    return $user;
-}
-
-
-// ==========================================
-// ADMINCONTROLE
-// ==========================================
-
-function require_admin(array $user): void {
-
-    if (($user['role'] ?? '') !== 'admin') {
-
-        http_response_code(403);
-        exit('Je hebt geen toegang tot deze pagina.');
-    }
-}
-
-
-// ==========================================
 // MELDINGEN
 // ==========================================
 
-function set_flash(string $message, string $type = 'success'): void {
-
+function set_flash(string $message, string $type = 'success'): void
+{
     $_SESSION['flash'] = [
         'message' => $message,
         'type' => $type
     ];
 }
 
-
-function redirect(string $url): never {
-
+function redirect(string $url): never
+{
     header('Location: ' . $url);
     exit;
 }
 
-
-function flash_html(): string {
-
+function flash_html(): string
+{
     if (empty($_SESSION['flash'])) {
         return '';
     }
@@ -259,46 +120,3 @@ function flash_html(): string {
         e($flash['message']) . '</div>';
 }
 
-
-// ==========================================
-// UITLOGGEN
-// ==========================================
-
-function logout_user(): void {
-
-    $userId = $_SESSION['user_id'] ?? null;
-
-    if ($userId) {
-
-        db()->prepare(
-            'UPDATE users
-             SET remember_token_hash = NULL,
-                 remember_expires = NULL
-             WHERE id = ?'
-        )->execute([$userId]);
-    }
-
-    // Verwijder de remember-me-cookie.
-    security_delete_cookie(REMEMBER_COOKIE);
-
-    // Maak de sessie leeg.
-    $_SESSION = [];
-
-    // Verwijder de sessiecookie.
-    if (ini_get('session.use_cookies')) {
-
-        $params = session_get_cookie_params();
-
-        setcookie(session_name(), '', [
-            'expires' => time() - 42000,
-            'path' => $params['path'],
-            'domain' => $params['domain'],
-            'secure' => $params['secure'],
-            'httponly' => $params['httponly'],
-            'samesite' => $params['samesite'] ?? 'Lax'
-        ]);
-    }
-
-    // Beëindig de sessie.
-    session_destroy();
-}
