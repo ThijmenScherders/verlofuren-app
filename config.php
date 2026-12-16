@@ -2,16 +2,6 @@
 <?php
 
 // ==========================================
-// DATABASE-INSTELLINGEN
-// ==========================================
-
-const DB_HOST = '127.0.0.1';
-const DB_NAME = 'verlofuren';
-const DB_USER = 'root';
-const DB_PASS = '';
-
-
-// ==========================================
 // ALGEMENE APP-INSTELLINGEN
 // ==========================================
 
@@ -45,22 +35,21 @@ const APP_CALENDAR_HEIGHT = 'auto';
 
 
 // ==========================================
-// SESSIE-INSTELLINGEN
+// CENTRALE BEVEILIGING
 // ==========================================
 
-session_name('verlofuren_session');
+// Bevat sessiebeveiliging, CSRF, cookies en headers.
+require_once __DIR__ . '/security.php';
 
-session_set_cookie_params([
-    'lifetime' => 0,
-    'path' => '/',
-    'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
-    'httponly' => true,
-    'samesite' => 'Lax',
-]);
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
-}
+// ==========================================
+// DATABASE-INSTELLINGEN
+// ==========================================
+
+const DB_HOST = '127.0.0.1';
+const DB_NAME = 'verlofuren';
+const DB_USER = 'root';
+const DB_PASS = '';
 
 
 // ==========================================
@@ -68,10 +57,14 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 // ==========================================
 
 function db(): PDO {
+
     static $pdo = null;
 
     if ($pdo === null) {
-        $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
+
+        $dsn = 'mysql:host=' . DB_HOST .
+            ';dbname=' . DB_NAME .
+            ';charset=utf8mb4';
 
         $pdo = new PDO($dsn, DB_USER, DB_PASS, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -89,6 +82,7 @@ function db(): PDO {
 // ==========================================
 
 function e(?string $value): string {
+
     return htmlspecialchars(
         $value ?? '',
         ENT_QUOTES | ENT_SUBSTITUTE,
@@ -98,34 +92,14 @@ function e(?string $value): string {
 
 
 // ==========================================
-// CSRF-BEVEILIGING
-// ==========================================
-
-function csrf_token(): string {
-    if (empty($_SESSION['csrf'])) {
-        $_SESSION['csrf'] = bin2hex(random_bytes(32));
-    }
-
-    return $_SESSION['csrf'];
-}
-
-function verify_csrf(): void {
-    $sent = $_POST['csrf'] ?? '';
-
-    if (!is_string($sent) || !hash_equals(csrf_token(), $sent)) {
-        http_response_code(419);
-        exit('Sessie verlopen of ongeldig verzoek. Vernieuw de pagina en probeer opnieuw.');
-    }
-}
-
-
-// ==========================================
 // GEBRUIKER OPHALEN
 // ==========================================
 
 function current_user(): ?array {
 
+    // Controleer eerst de bestaande sessie.
     if (!empty($_SESSION['user_id'])) {
+
         $stmt = db()->prepare(
             'SELECT
                 id,
@@ -156,12 +130,15 @@ function current_user(): ?array {
         unset($_SESSION['user_id']);
     }
 
+
+    // Controleer daarna de remember-me-cookie.
     $cookie = $_COOKIE[REMEMBER_COOKIE] ?? '';
 
     if (
         is_string($cookie) &&
         preg_match('/^[a-f0-9]{64}$/', $cookie)
     ) {
+
         $stmt = db()->prepare(
             'SELECT id
              FROM users
@@ -173,7 +150,10 @@ function current_user(): ?array {
         $row = $stmt->fetch();
 
         if ($row) {
+
+            // Maak een nieuwe sessie-ID aan.
             session_regenerate_id(true);
+
             $_SESSION['user_id'] = (int)$row['id'];
 
             $stmt = db()->prepare(
@@ -198,16 +178,17 @@ function current_user(): ?array {
 
             $stmt->execute([$_SESSION['user_id']]);
 
-            return $stmt->fetch() ?: null;
+            $user = $stmt->fetch();
+
+            if ($user) {
+                return $user;
+            }
+
+            unset($_SESSION['user_id']);
         }
 
-        setcookie(REMEMBER_COOKIE, '', [
-            'expires' => time() - 3600,
-            'path' => '/',
-            'httponly' => true,
-            'samesite' => 'Lax',
-            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'
-        ]);
+        // Ongeldige cookie verwijderen.
+        security_delete_cookie(REMEMBER_COOKIE);
     }
 
     return null;
@@ -219,6 +200,7 @@ function current_user(): ?array {
 // ==========================================
 
 function require_login(): array {
+
     $user = current_user();
 
     if (!$user) {
@@ -235,7 +217,9 @@ function require_login(): array {
 // ==========================================
 
 function require_admin(array $user): void {
+
     if (($user['role'] ?? '') !== 'admin') {
+
         http_response_code(403);
         exit('Je hebt geen toegang tot deze pagina.');
     }
@@ -247,18 +231,23 @@ function require_admin(array $user): void {
 // ==========================================
 
 function set_flash(string $message, string $type = 'success'): void {
+
     $_SESSION['flash'] = [
         'message' => $message,
         'type' => $type
     ];
 }
 
+
 function redirect(string $url): never {
+
     header('Location: ' . $url);
     exit;
 }
 
+
 function flash_html(): string {
+
     if (empty($_SESSION['flash'])) {
         return '';
     }
@@ -276,9 +265,11 @@ function flash_html(): string {
 // ==========================================
 
 function logout_user(): void {
+
     $userId = $_SESSION['user_id'] ?? null;
 
     if ($userId) {
+
         db()->prepare(
             'UPDATE users
              SET remember_token_hash = NULL,
@@ -287,29 +278,27 @@ function logout_user(): void {
         )->execute([$userId]);
     }
 
-    setcookie(REMEMBER_COOKIE, '', [
-        'expires' => time() - 3600,
-        'path' => '/',
-        'httponly' => true,
-        'samesite' => 'Lax',
-        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'
-    ]);
+    // Verwijder de remember-me-cookie.
+    security_delete_cookie(REMEMBER_COOKIE);
 
+    // Maak de sessie leeg.
     $_SESSION = [];
 
+    // Verwijder de sessiecookie.
     if (ini_get('session.use_cookies')) {
+
         $params = session_get_cookie_params();
 
-        setcookie(
-            session_name(),
-            '',
-            time() - 42000,
-            $params['path'],
-            '',
-            $params['secure'],
-            $params['httponly']
-        );
+        setcookie(session_name(), '', [
+            'expires' => time() - 42000,
+            'path' => $params['path'],
+            'domain' => $params['domain'],
+            'secure' => $params['secure'],
+            'httponly' => $params['httponly'],
+            'samesite' => $params['samesite'] ?? 'Lax'
+        ]);
     }
 
+    // Beëindig de sessie.
     session_destroy();
 }

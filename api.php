@@ -2609,7 +2609,6 @@ if ($action === 'save') {
 |--------------------------------------------------------------------------
 
 */
-
 if ($action === 'delete') {
 
     $id = (int)($input['id'] ?? 0);
@@ -2641,7 +2640,5 @@ if ($action === 'delete') {
     echo json_encode(['ok' => true]);
 
     exit;
-
 }
-
 json_error('Onbekende actie.');

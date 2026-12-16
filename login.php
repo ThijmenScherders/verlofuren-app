@@ -59,6 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <h1>Verlofuren</h1>
     <p class="muted">Log in om je verlof te plannen.</p>
+    
 
     <?= flash_html() ?>
 
