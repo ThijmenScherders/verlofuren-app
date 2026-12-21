@@ -1,4 +1,5 @@
 
+
 <?php
 
 // ==========================================
@@ -257,7 +258,26 @@ function require_login(): array
 // BEHEERDERSCONTROLE
 // ==========================================
 
+// Voor API-acties: JSON-foutmelding.
 function require_admin(array $user): void
+{
+    if (($user['role'] ?? '') !== 'admin') {
+        http_response_code(403);
+
+        header('Content-Type: application/json; charset=utf-8');
+
+        echo json_encode([
+            'ok' => false,
+            'error' => 'Je hebt geen beheerdersrechten voor deze actie.'
+        ], JSON_UNESCAPED_UNICODE);
+
+        exit;
+    }
+}
+
+
+// Voor gewone pagina's: normale foutmelding.
+function require_admin_page(array $user): void
 {
     if (($user['role'] ?? '') !== 'admin') {
         http_response_code(403);
