@@ -1,13 +1,15 @@
+
 <?php
 require_once __DIR__ . '/config.php';
 
 $user = require_login();
-require_admin($user);
+require_admin_page($user);
 
 $error = '';
 
-$allDepartments = db()->query('SELECT id, name FROM departments ORDER BY name')->fetchAll();
-
+$allDepartments = db()->query(
+    'SELECT id, name FROM departments ORDER BY name'
+)->fetchAll();
 
 $currentYear = (int)date('Y');
 $yearStart = $currentYear . '-01-01';
@@ -30,6 +32,7 @@ $scheduleFields = [
 */
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_post();
     verify_csrf();
 
     $action = $_POST['action'] ?? '';
@@ -44,16 +47,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Het werknummer mag maximaal 50 tekens bevatten.';
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Nieuwe medewerker aanmaken
+    |--------------------------------------------------------------------------
+    */
+
     if ($action === 'create' && !$error) {
         $name = trim($_POST['name'] ?? '');
         $email = strtolower(trim($_POST['email'] ?? ''));
         $password = $_POST['password'] ?? '';
-        $departmentId = filter_var($_POST['department_id'] ?? '', FILTER_VALIDATE_INT);
-        $departmentId = $departmentId && $departmentId > 0 ? $departmentId : null;
+
+        $departmentId = filter_var(
+            $_POST['department_id'] ?? '',
+            FILTER_VALIDATE_INT
+        );
+
+        $departmentId = $departmentId && $departmentId > 0
+            ? $departmentId
+            : null;
+
         if ($departmentId !== null) {
-            $checkDepartment = db()->prepare('SELECT COUNT(*) FROM departments WHERE id = ?');
+            $checkDepartment = db()->prepare(
+                'SELECT COUNT(*) FROM departments WHERE id = ?'
+            );
+
             $checkDepartment->execute([$departmentId]);
-            if (!(int)$checkDepartment->fetchColumn()) $error = 'Selecteer een geldige afdeling.';
+
+            if (!(int)$checkDepartment->fetchColumn()) {
+                $error = 'Selecteer een geldige afdeling.';
+            }
         }
 
         $allowance = filter_var(
@@ -144,6 +167,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 redirect('medewerkers.php');
 
             } catch (PDOException $e) {
+
+                error_log(
+                    'Fout bij aanmaken medewerker: ' . $e->getMessage()
+                );
+
                 if ($e->getCode() === '23000') {
                     $error = 'Dit e-mailadres is al in gebruik.';
                 } else {
@@ -152,6 +180,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Bestaande medewerker wijzigen
+    |--------------------------------------------------------------------------
+    */
 
     if ($action === 'update' && !$error) {
         $id = filter_var(
@@ -168,12 +202,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_POST['leave_day_hours'] ?? null,
             FILTER_VALIDATE_FLOAT
         );
-        $departmentId = filter_var($_POST['department_id'] ?? '', FILTER_VALIDATE_INT);
-        $departmentId = $departmentId && $departmentId > 0 ? $departmentId : null;
+
+        $departmentId = filter_var(
+            $_POST['department_id'] ?? '',
+            FILTER_VALIDATE_INT
+        );
+
+        $departmentId = $departmentId && $departmentId > 0
+            ? $departmentId
+            : null;
+
         if ($departmentId !== null) {
-            $checkDepartment = db()->prepare('SELECT COUNT(*) FROM departments WHERE id = ?');
+            $checkDepartment = db()->prepare(
+                'SELECT COUNT(*) FROM departments WHERE id = ?'
+            );
+
             $checkDepartment->execute([$departmentId]);
-            if (!(int)$checkDepartment->fetchColumn()) $error = 'Selecteer een geldige afdeling.';
+
+            if (!(int)$checkDepartment->fetchColumn()) {
+                $error = 'Selecteer een geldige afdeling.';
+            }
         }
 
         if (!$id || $id <= 0) {
@@ -243,6 +291,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 redirect('medewerkers.php');
 
             } catch (PDOException $e) {
+
+                error_log(
+                    'Fout bij wijzigen medewerker: ' . $e->getMessage()
+                );
+
                 $error = 'Er ging iets mis bij het wijzigen van de medewerker.';
             }
         }
@@ -402,17 +455,11 @@ $csrf = csrf_token();
 
                 <label>
                     Naam
-
-                    <input
-                        name="name"
-                        required
-                        maxlength="120"
-                    >
+                    <input name="name" required maxlength="120">
                 </label>
 
                 <label>
                     Werknummer
-
                     <input
                         name="work_number"
                         maxlength="50"
@@ -425,7 +472,9 @@ $csrf = csrf_token();
                     <select name="department_id">
                         <option value="">Geen afdeling</option>
                         <?php foreach ($allDepartments as $department): ?>
-                            <option value="<?= (int)$department['id'] ?>"><?= e($department['name']) ?></option>
+                            <option value="<?= (int)$department['id'] ?>">
+                                <?= e($department['name']) ?>
+                            </option>
                         <?php endforeach; ?>
                     </select>
                 </label>
@@ -434,7 +483,6 @@ $csrf = csrf_token();
 
             <label>
                 E-mailadres
-
                 <input
                     type="email"
                     name="email"
@@ -445,7 +493,6 @@ $csrf = csrf_token();
 
             <label>
                 Tijdelijk wachtwoord (minimaal 10 tekens)
-
                 <input
                     type="password"
                     name="password"
@@ -456,7 +503,6 @@ $csrf = csrf_token();
 
             <label>
                 Jaarlijks verlofrecht in uren
-
                 <input
                     type="number"
                     name="allowance_hours"
@@ -470,7 +516,6 @@ $csrf = csrf_token();
 
             <label>
                 Uren per verlofdag
-
                 <input
                     type="number"
                     name="leave_day_hours"
@@ -577,12 +622,13 @@ $csrf = csrf_token();
                         <tr>
 
                             <td>
-                                <strong>
-                                    <?= e($emp['name']) ?>
-                                </strong>
+                                <strong><?= e($emp['name']) ?></strong>
                                 <br>
+
                                 <span class="muted small">
-                                    <?= !empty($emp['department_name']) ? e($emp['department_name']) : 'Geen afdeling' ?>
+                                    <?= !empty($emp['department_name'])
+                                        ? e($emp['department_name'])
+                                        : 'Geen afdeling' ?>
                                 </span>
 
                                 <br>
@@ -601,9 +647,7 @@ $csrf = csrf_token();
                                 </span>
                             </td>
 
-                            <td>
-                                <?= e($roleLabel) ?>
-                            </td>
+                            <td><?= e($roleLabel) ?></td>
 
                             <td>
                                 <?= number_format($usedHours, 2, ',', '.') ?> u
@@ -658,11 +702,21 @@ $csrf = csrf_token();
 
                                             <label>
                                                 Afdeling
+
                                                 <select name="department_id">
                                                     <option value="">Geen afdeling</option>
+
                                                     <?php foreach ($allDepartments as $department): ?>
-                                                        <option value="<?= (int)$department['id'] ?>" <?= (int)($emp['department_id'] ?? 0) === (int)$department['id'] ? 'selected' : '' ?>><?= e($department['name']) ?></option>
+                                                        <option
+                                                            value="<?= (int)$department['id'] ?>"
+                                                            <?= (int)($emp['department_id'] ?? 0) === (int)$department['id']
+                                                                ? 'selected'
+                                                                : '' ?>
+                                                        >
+                                                            <?= e($department['name']) ?>
+                                                        </option>
                                                     <?php endforeach; ?>
+
                                                 </select>
                                             </label>
 

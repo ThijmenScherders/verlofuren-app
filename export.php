@@ -1,4 +1,5 @@
 
+
 <?php
 
 require_once __DIR__ . '/config.php';
@@ -17,8 +18,16 @@ $end = (string)($_GET['end'] ?? date('Y-12-31'));
 if (
     !preg_match('/^\d{4}-\d{2}-\d{2}$/', $start) ||
     !preg_match('/^\d{4}-\d{2}-\d{2}$/', $end) ||
-    !checkdate((int)substr($start, 5, 2), (int)substr($start, 8, 2), (int)substr($start, 0, 4)) ||
-    !checkdate((int)substr($end, 5, 2), (int)substr($end, 8, 2), (int)substr($end, 0, 4)) ||
+    !checkdate(
+        (int)substr($start, 5, 2),
+        (int)substr($start, 8, 2),
+        (int)substr($start, 0, 4)
+    ) ||
+    !checkdate(
+        (int)substr($end, 5, 2),
+        (int)substr($end, 8, 2),
+        (int)substr($end, 0, 4)
+    ) ||
     $end < $start
 ) {
     http_response_code(400);
@@ -74,45 +83,64 @@ $exportCss = substr(
 |--------------------------------------------------------------------------
 */
 
-$sql = '
-    SELECT
-        l.start_date,
-        l.end_date,
-        l.hours,
-        l.calculation_mode,
-        l.note,
-        u.name,
-        u.email
-    FROM leave_entries l
-    JOIN users u ON u.id = l.user_id
-    WHERE l.start_date <= ?
-    AND l.end_date >= ?
-';
+try {
+    $sql = '
+        SELECT
+            l.start_date,
+            l.end_date,
+            l.hours,
+            l.calculation_mode,
+            l.note,
+            u.name,
+            u.email
+        FROM leave_entries l
+        JOIN users u ON u.id = l.user_id
+        WHERE l.start_date <= ?
+        AND l.end_date >= ?
+    ';
 
-$params = [$end, $start];
+    $params = [$end, $start];
 
-if ($user['role'] !== 'admin') {
-    $sql .= ' AND l.user_id = ?';
-    $params[] = $user['id'];
+    // Medewerkers mogen alleen hun eigen gegevens exporteren.
+    if (($user['role'] ?? '') !== 'admin') {
+        $sql .= ' AND l.user_id = ?';
+        $params[] = $user['id'];
+    }
+
+    $sql .= ' ORDER BY u.name, l.start_date';
+
+    $stmt = db()->prepare($sql);
+    $stmt->execute($params);
+
+    $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+} catch (Throwable $e) {
+    error_log('Fout bij exporteren verlofuren: ' . $e->getMessage());
+
+    http_response_code(500);
+    exit('Het exportbestand kon niet worden aangemaakt.');
 }
-
-$sql .= ' ORDER BY u.name, l.start_date';
-
-$stmt = db()->prepare($sql);
-$stmt->execute($params);
-
-$results = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 /*
 |--------------------------------------------------------------------------
-| HTML veilig maken
+| Excel-gegevens veilig maken
 |--------------------------------------------------------------------------
 */
 
 function excel_escape($value): string
 {
+    $value = (string)($value ?? '');
+
+    /*
+     * Voorkomt dat Excel tekst als een formule uitvoert.
+     * Bijvoorbeeld wanneer tekst begint met =, +, - of @.
+     */
+    if (preg_match('/^[\x00-\x20]*[=+\-@]/', $value)) {
+        $value = "'" . $value;
+    }
+
     return htmlspecialchars(
-        (string)($value ?? ''),
+        $value,
         ENT_QUOTES | ENT_SUBSTITUTE,
         'UTF-8'
     );
@@ -138,13 +166,16 @@ foreach ($results as $r) {
 
 $filename = 'verlofuren_' . $start . '_' . $end . '.xls';
 
-if (ob_get_length()) {
+// Bestaande outputbuffers leegmaken voordat headers worden verstuurd.
+while (ob_get_level() > 0) {
     ob_end_clean();
 }
 
 header('Content-Type: application/vnd.ms-excel; charset=UTF-8');
 header('Content-Disposition: attachment; filename="' . $filename . '"');
 header('Cache-Control: no-store, no-cache, must-revalidate');
+header('Pragma: no-cache');
+header('X-Content-Type-Options: nosniff');
 
 echo "\xEF\xBB\xBF";
 
@@ -230,7 +261,7 @@ echo "\xEF\xBB\xBF";
             </td>
 
             <td>
-                <?= $r['calculation_mode'] === 'automatic'
+                <?= ($r['calculation_mode'] ?? '') === 'automatic'
                     ? 'Automatisch'
                     : 'Handmatig' ?>
             </td>
