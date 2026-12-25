@@ -1,52 +1,39 @@
 
-
 <?php
-
 require_once __DIR__ . '/config.php';
 
-// ==========================================
-// TOEGANGSCONTROLE
-// ==========================================
-
 $user = require_login();
-require_admin_page($user);
+
+if ($user['role'] !== 'admin') {
+    http_response_code(403);
+    exit('Je hebt geen toegang tot deze pagina.');
+}
+
+require_admin($user);
 
 $error = '';
 $success = '';
 
+/*
+|--------------------------------------------------------------------------
+| Aanvraag goedkeuren of afwijzen
+|--------------------------------------------------------------------------
+*/
 
-// ==========================================
-// AANVRAAG GOEDKEUREN OF AFWIJZEN
-// ==========================================
-
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-
-    require_post();
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
-    $requestId = filter_input(
-        INPUT_POST,
-        'request_id',
-        FILTER_VALIDATE_INT
-    );
-
+    $requestId = filter_input(INPUT_POST, 'request_id', FILTER_VALIDATE_INT);
     $action = $_POST['action'] ?? '';
 
-    if (
-        !$requestId ||
-        !is_string($action) ||
-        !in_array($action, ['approve', 'reject'], true)
-    ) {
+    if (!$requestId || !in_array($action, ['approve', 'reject'], true)) {
         $error = 'Ongeldige aanvraag.';
     } else {
-
         $pdo = db();
 
         try {
-
             $pdo->beginTransaction();
 
-            // Aanvraag vergrendelen tijdens verwerking.
             $stmt = $pdo->prepare(
                 'SELECT *
                  FROM leave_requests
@@ -68,14 +55,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $employeeId = (int)$request['user_id'];
             $isPayout = ($request['booking_type'] === 'payout');
 
-            // ==================================
-            // AANVRAAG GOEDKEUREN
-            // ==================================
-
             if ($action === 'approve') {
 
                 if ($isPayout) {
-
                     $insert = $pdo->prepare(
                         'INSERT INTO leave_payouts (
                             user_id,
@@ -95,14 +77,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $entryId = null;
 
                     $title = 'Verlofuitbetaling goedgekeurd';
-
                     $message = 'Je aanvraag voor een verlofuitbetaling van ' .
                         number_format((float)$request['hours'], 2, ',', '.') .
                         ' uur op ' . $request['start_date'] .
                         ' is goedgekeurd.';
 
                 } else {
-
                     $insert = $pdo->prepare(
                         'INSERT INTO leave_entries (
                             user_id,
@@ -132,46 +112,37 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $entryId = (int)$pdo->lastInsertId();
 
                     $title = 'Aanvraag goedgekeurd';
-
                     $message = 'Je aanvraag voor ' .
                         $request['start_date'] .
                         ' is goedgekeurd.';
                 }
 
-                // Status aanvraag aanpassen.
                 $update = $pdo->prepare(
                     "UPDATE leave_requests
                      SET status = 'approved',
                          entry_id = ?,
                          reviewed_at = NOW(),
                          reviewed_by = ?
-                     WHERE id = ?
-                       AND status = 'pending'"
+                     WHERE id = ?"
                 );
 
                 $update->execute([
                     $entryId,
-                    (int)$user['id'],
+                    $user['id'],
                     $requestId
                 ]);
 
             } else {
-
-                // ==================================
-                // AANVRAAG AFWIJZEN
-                // ==================================
-
                 $update = $pdo->prepare(
                     "UPDATE leave_requests
                      SET status = 'rejected',
                          reviewed_at = NOW(),
                          reviewed_by = ?
-                     WHERE id = ?
-                       AND status = 'pending'"
+                     WHERE id = ?"
                 );
 
                 $update->execute([
-                    (int)$user['id'],
+                    $user['id'],
                     $requestId
                 ]);
 
@@ -183,10 +154,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     ? 'Je aanvraag voor een verlofuitbetaling is afgewezen. Je verlofsaldo is niet aangepast.'
                     : 'Je aanvraag voor ' . $request['start_date'] . ' is afgewezen.';
             }
-
-            // ==================================
-            // MELDING VOOR MEDEWERKER
-            // ==================================
 
             $notification = $pdo->prepare(
                 'INSERT INTO notifications (
@@ -222,78 +189,59 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $pdo->rollBack();
             }
 
-            error_log(
-                'Fout bij verwerken verlofaanvraag: ' .
-                $e->getMessage()
-            );
-
-            $error = 'Er is iets misgegaan bij het verwerken van de aanvraag. Probeer het opnieuw.';
+            $error = $e->getMessage();
         }
     }
 }
 
+/*
+|--------------------------------------------------------------------------
+| Aanvragen ophalen
+|--------------------------------------------------------------------------
+*/
 
-// ==========================================
-// AANVRAGEN OPHALEN
-// ==========================================
+$stmt = db()->query("
+    SELECT
+        lr.*,
+        u.name AS employee_name
+    FROM leave_requests lr
+    LEFT JOIN users u ON u.id = lr.user_id
+    ORDER BY
+        CASE
+            WHEN lr.status = 'pending' THEN 0
+            WHEN lr.status = 'approved' THEN 1
+            ELSE 2
+        END,
+        lr.created_at DESC
+");
 
-try {
+$requests = $stmt->fetchAll();
 
-    $stmt = db()->query(
-        "SELECT
-            lr.*,
-            u.name AS employee_name
-         FROM leave_requests lr
-         LEFT JOIN users u ON u.id = lr.user_id
-         ORDER BY
-            CASE
-                WHEN lr.status = 'pending' THEN 0
-                WHEN lr.status = 'approved' THEN 1
-                ELSE 2
-            END,
-            lr.created_at DESC"
-    );
-
-    $requests = $stmt->fetchAll();
-
-} catch (Throwable $e) {
-
-    error_log(
-        'Fout bij ophalen verlofaanvragen: ' .
-        $e->getMessage()
-    );
-
-    $requests = [];
-
-    $error = 'De aanvragen konden momenteel niet worden opgehaald.';
-}
-
-
-// ==========================================
-// AANTALLEN PER STATUS BEREKENEN
-// ==========================================
+/*
+|--------------------------------------------------------------------------
+| Aantallen per status berekenen
+|--------------------------------------------------------------------------
+*/
 
 $totalPending = 0;
 $totalApproved = 0;
 $totalRejected = 0;
 
 foreach ($requests as $request) {
-
     if ($request['status'] === 'pending') {
         $totalPending++;
-
     } elseif ($request['status'] === 'approved') {
         $totalApproved++;
-
     } elseif ($request['status'] === 'rejected') {
         $totalRejected++;
     }
 }
 
-
-// ==========================================
-// TYPE LABELS EN KLEUREN
-// ==========================================
+/*
+|--------------------------------------------------------------------------
+| Type labels en kleuren
+|--------------------------------------------------------------------------
+*/
 
 function request_type_label($type)
 {
@@ -666,12 +614,9 @@ function request_date_label($date)
             Terug naar dashboard
         </a>
     </p>
-
 </main>
-
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-
     const searchInput = document.getElementById('requestSearch');
     const tableBody = document.getElementById('requestsTableBody');
     const filterButtons = document.querySelectorAll('.request-filter');
@@ -749,9 +694,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     filterRequests();
-
 });
 </script>
-
 </body>
 </html>

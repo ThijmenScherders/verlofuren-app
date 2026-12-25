@@ -787,41 +787,35 @@ $roleLabel = $user['role'] === 'admin'
 </dialog>
 
 <script>
-<?php
-$jsonFlags = JSON_HEX_TAG
-    | JSON_HEX_APOS
-    | JSON_HEX_AMP
-    | JSON_HEX_QUOT;
-?>
-
 window.APP_CONFIG = {
-    csrf: <?= json_encode($csrf, $jsonFlags) ?>,
-    isAdmin: <?= json_encode($user['role'] === 'admin', $jsonFlags) ?>,
-    currentUserId: <?= json_encode((int)$user['id'], $jsonFlags) ?>,
+    csrf: <?= json_encode($csrf) ?>,
+    isAdmin: <?= json_encode($user['role'] === 'admin') ?>,
+    currentUserId: <?= json_encode((int)$user['id']) ?>,
 
-    apiUrl: <?= json_encode(APP_API_URL, $jsonFlags) ?>,
-    appName: <?= json_encode(APP_NAME, $jsonFlags) ?>,
+    apiUrl: <?= json_encode(APP_API_URL) ?>,
+    appName: <?= json_encode(APP_NAME) ?>,
 
-    annualAllowance: <?= json_encode(APP_ANNUAL_ALLOWANCE, $jsonFlags) ?>,
-    defaultLeaveDayHours: <?= json_encode(APP_DEFAULT_LEAVE_DAY_HOURS, $jsonFlags) ?>,
+    annualAllowance: <?= json_encode(APP_ANNUAL_ALLOWANCE) ?>,
+    defaultLeaveDayHours: <?= json_encode(APP_DEFAULT_LEAVE_DAY_HOURS) ?>,
 
-    defaultStartTime: <?= json_encode(APP_DEFAULT_START_TIME, $jsonFlags) ?>,
-    defaultEndTime: <?= json_encode(APP_DEFAULT_END_TIME, $jsonFlags) ?>,
+    defaultStartTime: <?= json_encode(APP_DEFAULT_START_TIME) ?>,
+    defaultEndTime: <?= json_encode(APP_DEFAULT_END_TIME) ?>,
 
-    defaultCreditMinutes: <?= json_encode(APP_DEFAULT_CREDIT_MINUTES, $jsonFlags) ?>,
-    minCreditMinutes: <?= json_encode(APP_MIN_CREDIT_MINUTES, $jsonFlags) ?>,
-    maxPayoutHours: <?= json_encode(APP_MAX_PAYOUT_HOURS, $jsonFlags) ?>,
+    defaultCreditMinutes: <?= json_encode(APP_DEFAULT_CREDIT_MINUTES) ?>,
+    minCreditMinutes: <?= json_encode(APP_MIN_CREDIT_MINUTES) ?>,
+    maxPayoutHours: <?= json_encode(APP_MAX_PAYOUT_HOURS) ?>,
 
-    locale: <?= json_encode(APP_LOCALE, $jsonFlags) ?>,
-    dateLocale: <?= json_encode(APP_DATE_LOCALE, $jsonFlags) ?>,
-    weekStart: <?= json_encode(APP_WEEK_START, $jsonFlags) ?>,
-    calendarView: <?= json_encode(APP_CALENDAR_VIEW, $jsonFlags) ?>,
-    calendarHeight: <?= json_encode(APP_CALENDAR_HEIGHT, $jsonFlags) ?>
+    locale: <?= json_encode(APP_LOCALE) ?>,
+    dateLocale: <?= json_encode(APP_DATE_LOCALE) ?>,
+    weekStart: <?= json_encode(APP_WEEK_START) ?>,
+    calendarView: <?= json_encode(APP_CALENDAR_VIEW) ?>,
+    calendarHeight: <?= json_encode(APP_CALENDAR_HEIGHT) ?>
 };
 </script>
 
 <!-- Eerst de HTML-elementen laden, daarna de werking van de app. -->
 <script src="assets/elements.js"></script>
 <script src="assets/app.js"></script>
+
 </body>
 </html>
