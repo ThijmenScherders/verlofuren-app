@@ -21,7 +21,15 @@
         </span>
 
         <?php if ($user['role'] === 'admin'): ?>
-            <a href="medewerkers.php">Medewerkers</a>
+            <details class="nav-dropdown">
+                <summary>Medewerker</summary>
+
+                <div class="nav-dropdown-menu">
+                    <a href="medewerkers.php">Nieuw medewerker</a>
+                    <a href="medewerkers-bewerken.php">Medewerker aanpassen</a>
+                </div>
+            </details>
+
             <a href="afdelingen.php">Afdelingen</a>
             <a href="admin.php">Aanvragen</a>
         <?php endif; ?>
