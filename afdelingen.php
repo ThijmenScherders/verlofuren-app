@@ -92,13 +92,7 @@ $csrf = csrf_token();
     
 </head>
 <body>
-<header class="topbar">
-    <a class="brand" href="index.php">
-        <span class="brand-mark small-mark">V</span>
-        Verlofuren
-    </a>
-    <?php require_once __DIR__ . '/header.php'; ?>
-</header>
+<?php require_once __DIR__ . '/header.php'; ?>
 
 <main class="container narrow-container">
     <div class="page-heading">
