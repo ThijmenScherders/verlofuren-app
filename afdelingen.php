@@ -97,13 +97,7 @@ $csrf = csrf_token();
         <span class="brand-mark small-mark">V</span>
         Verlofuren
     </a>
-    <nav>
-        <a href="index.php">Kalender</a>
-        <a href="medewerkers.php">Medewerkers</a>
-        <a href="afdelingen.php">Afdelingen</a>
-        <a href="export.php" class="button secondary">Export CSV</a>
-        <a href="logout.php" class="button secondary">Uitloggen</a>
-    </nav>
+    <?php require_once __DIR__ . '/header.php'; ?>
 </header>
 
 <main class="container narrow-container">
