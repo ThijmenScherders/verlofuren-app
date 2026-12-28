@@ -41,9 +41,9 @@
             id="theme-toggle"
             class="button secondary"
             aria-label="Wissel tussen light en dark mode"
+            title="Wissel thema"
         >
             <span id="theme-toggle-icon">🌙</span>
-            <span id="theme-toggle-text">Dark mode</span>
         </button>
 
         <a href="export.php" class="button secondary">Export CSV</a>
