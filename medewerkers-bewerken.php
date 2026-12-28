@@ -525,6 +525,6 @@ $csrf = csrf_token();
     </p>
 
 </main>
-
+<script src="assets/theme.js"></script>
 </body>
 </html>

@@ -181,6 +181,7 @@ $csrf = csrf_token();
     </section>
 
     <a class="button secondary" href="medewerkers.php">Terug naar medewerkers</a>
+    <script src="assets/theme.js"></script>
 </main>
 </body>
 </html>

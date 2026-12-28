@@ -673,5 +673,7 @@ document.addEventListener('DOMContentLoaded', function () {
     filterRequests();
 });
 </script>
+
+<script src="assets/theme.js"></script>
 </body>
 </html>

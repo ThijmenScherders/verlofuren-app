@@ -198,11 +198,6 @@ $roleLabel = $user['role'] === 'admin'
 
     <link rel="stylesheet" href="assets/style.css">
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css"
-        rel="stylesheet"
-    >
-
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/locales-all.global.min.js"></script>
 </head>
@@ -233,8 +228,6 @@ $roleLabel = $user['role'] === 'admin'
             <?php endif; ?>
         </span>
 
-        <!-- Meldingenknop -->
-
         <button
             type="button"
             class="notification-button"
@@ -243,11 +236,7 @@ $roleLabel = $user['role'] === 'admin'
             title="Meldingen"
         >
             <span class="notification-bell">💡</span>
-
-            <span
-                class="notification-badge hidden"
-                id="notificationBadge"
-            ></span>
+            <span class="notification-badge hidden" id="notificationBadge"></span>
         </button>
 
         <?php if ($user['role'] === 'admin'): ?>
@@ -256,8 +245,19 @@ $roleLabel = $user['role'] === 'admin'
             <a href="admin.php">Aanvragen</a>
         <?php endif; ?>
 
+        <button
+            type="button"
+            id="theme-toggle"
+            class="button secondary"
+            aria-label="Wissel tussen light en dark mode"
+        >
+            <span id="theme-toggle-icon">🌙</span>
+            <span id="theme-toggle-text">Dark mode</span>
+        </button>
+
         <a href="export.php" class="button secondary">Export CSV</a>
         <a href="logout.php" class="button secondary">Uitloggen</a>
+
     </nav>
 </header>
 
@@ -814,8 +814,11 @@ window.APP_CONFIG = {
 </script>
 
 <!-- Eerst de HTML-elementen laden, daarna de werking van de app. -->
+<!-- Thema op alle pagina's -->
+<script src="assets/theme.js"></script>
+
+<!-- Kalender en overige app-functionaliteit -->
 <script src="assets/elements.js"></script>
 <script src="assets/app.js"></script>
-
 </body>
 </html>

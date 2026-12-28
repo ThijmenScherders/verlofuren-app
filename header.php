@@ -34,6 +34,16 @@
             <a href="admin.php">Aanvragen</a>
         <?php endif; ?>
 
+        <button
+            type="button"
+            id="theme-toggle"
+            class="button secondary"
+            aria-label="Wissel tussen light en dark mode"
+        >
+            <span id="theme-toggle-icon">🌙</span>
+            <span id="theme-toggle-text">Dark mode</span>
+        </button>
+
         <a href="export.php" class="button secondary">Export CSV</a>
         <a href="logout.php" class="button secondary">Uitloggen</a>
     </nav>

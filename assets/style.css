@@ -1880,3 +1880,425 @@ dialog .modal-actions .button.secondary:hover { background: #e2e8f0; }
     background: var(--lavender);
     color: var(--primary);
 }
+
+
+
+/* =====================================
+   DARK MODE
+===================================== */
+
+body[data-theme="dark"] {
+    --ink: #e2e8f0;
+    --muted: #94a3b8;
+    --line: #334155;
+    --bg: #0f172a;
+    --primary: #818cf8;
+    --primary-dark: #6366f1;
+    --lavender: #312e81;
+
+    color: var(--ink);
+}
+
+/* Navigatie */
+
+body[data-theme="dark"] .topbar {
+    background: #1e293b;
+    border-color: var(--line);
+}
+
+body[data-theme="dark"] .brand,
+body[data-theme="dark"] .topbar nav .user-name {
+    color: #f1f5f9;
+}
+
+body[data-theme="dark"] .topbar nav a,
+body[data-theme="dark"] .topbar nav details.nav-dropdown > summary {
+    color: #cbd5e1;
+}
+
+body[data-theme="dark"] .topbar nav a:hover {
+    color: #a5b4fc;
+}
+
+body[data-theme="dark"] .topbar nav .user-role,
+body[data-theme="dark"] .topbar nav .user-work-number {
+    background: #312e81;
+    color: #c7d2fe;
+}
+
+body[data-theme="dark"] .nav-dropdown-menu {
+    background: #1e293b !important;
+    border-color: var(--line) !important;
+}
+
+body[data-theme="dark"] .nav-dropdown-menu a:hover {
+    background: #334155 !important;
+}
+
+/* Knoppen */
+
+body[data-theme="dark"] .button.secondary {
+    background: #334155;
+    color: #e2e8f0;
+    border-color: #475569;
+}
+
+body[data-theme="dark"] .button.secondary:hover {
+    background: #475569;
+}
+
+/* Kaarten en panelen */
+
+body[data-theme="dark"] .stat-card,
+body[data-theme="dark"] .calendar-card,
+body[data-theme="dark"] .panel,
+body[data-theme="dark"] .auth-card,
+body[data-theme="dark"] .request-summary-card,
+body[data-theme="dark"] .requests-section {
+    background: #1e293b;
+    border-color: var(--line);
+    color: var(--ink);
+}
+
+body[data-theme="dark"] .stat-card .stat-value,
+body[data-theme="dark"] .stat-card .stat-meta span,
+body[data-theme="dark"] .employee-name {
+    color: #f1f5f9;
+}
+
+body[data-theme="dark"] .stat-card .stat-label,
+body[data-theme="dark"] .stat-card .stat-meta {
+    color: #94a3b8;
+}
+
+body[data-theme="dark"] .available-card .stat-icon {
+    background: #312e81;
+    color: #a5b4fc;
+}
+
+body[data-theme="dark"] .used-card .stat-icon {
+    background: #334155;
+    color: #cbd5e1;
+}
+
+body[data-theme="dark"] .remaining-card .stat-icon {
+    background: #064e3b;
+    color: #6ee7b7;
+}
+
+/* Formulieren */
+
+body[data-theme="dark"] label {
+    color: #cbd5e1;
+}
+
+body[data-theme="dark"] input,
+body[data-theme="dark"] select,
+body[data-theme="dark"] textarea {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-color: #475569;
+}
+
+body[data-theme="dark"] input::placeholder,
+body[data-theme="dark"] textarea::placeholder {
+    color: #64748b;
+}
+
+body[data-theme="dark"] input:focus,
+body[data-theme="dark"] select:focus,
+body[data-theme="dark"] textarea:focus {
+    border-color: #818cf8;
+    background: #0f172a;
+}
+
+/* Tabellen */
+
+body[data-theme="dark"] table th {
+    color: #94a3b8;
+}
+
+body[data-theme="dark"] table td {
+    color: #cbd5e1;
+    border-color: var(--line);
+}
+
+/* Kalender */
+
+body[data-theme="dark"] .fc {
+    --fc-border-color: #334155;
+    --fc-page-bg-color: #1e293b;
+    --fc-neutral-bg-color: #334155;
+    --fc-list-event-hover-bg-color: #334155;
+    --fc-today-bg-color: #334155;
+    --fc-button-bg-color: #334155;
+    --fc-button-border-color: #475569;
+    --fc-button-text-color: #e2e8f0;
+    --fc-button-hover-bg-color: #475569;
+    --fc-button-hover-border-color: #64748b;
+    --fc-button-active-bg-color: #4338ca;
+    --fc-button-active-border-color: #6366f1;
+    --fc-button-active-text-color: #fff;
+    color: #e2e8f0;
+}
+
+body[data-theme="dark"] .fc .fc-daygrid-day-number,
+body[data-theme="dark"] .fc .fc-col-header-cell-cushion,
+body[data-theme="dark"] .fc .fc-toolbar-title {
+    color: #e2e8f0;
+}
+
+body[data-theme="dark"] .fc .fc-daygrid-day,
+body[data-theme="dark"] .fc .fc-scrollgrid {
+    background: #1e293b;
+}
+
+/* Modals en vensters */
+
+body[data-theme="dark"] dialog,
+body[data-theme="dark"] .confirm-dialog {
+    background: #1e293b;
+    color: #e2e8f0;
+    border-color: #475569;
+}
+
+body[data-theme="dark"] .modal-heading h2,
+body[data-theme="dark"] .confirm-dialog .modal-heading h2 {
+    color: #f1f5f9;
+}
+
+body[data-theme="dark"] dialog label {
+    color: #cbd5e1;
+}
+
+body[data-theme="dark"] dialog input,
+body[data-theme="dark"] dialog select,
+body[data-theme="dark"] dialog textarea {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-color: #475569;
+}
+
+body[data-theme="dark"] dialog input:focus,
+body[data-theme="dark"] dialog select:focus,
+body[data-theme="dark"] dialog textarea:focus {
+    background: #0f172a;
+    border-color: #818cf8;
+}
+
+body[data-theme="dark"] .modal-heading,
+body[data-theme="dark"] .modal-actions,
+body[data-theme="dark"] .confirm-dialog .modal-actions {
+    border-color: var(--line);
+}
+
+body[data-theme="dark"] dialog .muted {
+    color: var(--muted);
+}
+
+body[data-theme="dark"] .icon-button {
+    background: #334155;
+    color: #cbd5e1;
+}
+
+body[data-theme="dark"] .icon-button:hover {
+    background: #475569;
+    color: #fff;
+}
+
+body[data-theme="dark"] .confirm-message {
+    color: #94a3b8;
+}
+
+/* Meldingen */
+
+body[data-theme="dark"] .notification-item {
+    background: #0f172a;
+    border-color: #334155;
+}
+
+body[data-theme="dark"] .notification-item.unread {
+    background: #312e81;
+    border-color: #4338ca;
+}
+
+body[data-theme="dark"] .notification-item h3 {
+    color: #f1f5f9;
+}
+
+body[data-theme="dark"] .notification-item p {
+    color: #cbd5e1;
+}
+
+/* Afdelingen */
+
+body[data-theme="dark"] .department-create-form,
+body[data-theme="dark"] .department-empty {
+    background: #0f172a;
+    border-color: #334155;
+}
+
+body[data-theme="dark"] .department-row {
+    background: #1e293b;
+    border-color: var(--line);
+}
+
+body[data-theme="dark"] .department-count {
+    background: #312e81;
+    color: #c7d2fe;
+}
+
+body[data-theme="dark"] .department-page-link {
+    background: #334155;
+    color: #e2e8f0;
+    border-color: #475569;
+}
+
+body[data-theme="dark"] .department-page-link:hover {
+    background: #475569;
+}
+
+body[data-theme="dark"] .department-page-link.active {
+    background: var(--primary-dark);
+    color: #fff;
+}
+
+/* Aanvragen */
+
+body[data-theme="dark"] .requests-table th {
+    background: #0f172a;
+    color: #94a3b8;
+}
+
+body[data-theme="dark"] .requests-table td {
+    color: #cbd5e1;
+    border-color: var(--line);
+}
+
+body[data-theme="dark"] .requests-table tbody tr:hover {
+    background: #334155;
+}
+
+body[data-theme="dark"] .request-filter {
+    background: #334155;
+    color: #cbd5e1;
+    border-color: #475569;
+}
+
+body[data-theme="dark"] .request-filter:hover {
+    background: #475569;
+}
+
+body[data-theme="dark"] .request-filter.active {
+    background: #4338ca;
+    color: #fff;
+    border-color: #6366f1;
+}
+
+body[data-theme="dark"] .request-empty,
+body[data-theme="dark"] .request-count,
+body[data-theme="dark"] .request-period-end {
+    color: var(--muted);
+}
+
+/* Aanvraagtypes */
+
+body[data-theme="dark"] .request-type.leave {
+    background: #1e3a8a;
+    color: #bfdbfe;
+}
+
+body[data-theme="dark"] .request-type.sick {
+    background: #7f1d1d;
+    color: #fecaca;
+}
+
+body[data-theme="dark"] .request-type.doctor {
+    background: #7c2d12;
+    color: #fed7aa;
+}
+
+body[data-theme="dark"] .request-type.dentist {
+    background: #581c87;
+    color: #e9d5ff;
+}
+
+body[data-theme="dark"] .request-type.specialist {
+    background: #4c1d95;
+    color: #ddd6fe;
+}
+
+body[data-theme="dark"] .request-type.time-credit {
+    background: #164e63;
+    color: #a5f3fc;
+}
+
+/* Aanvraagstatussen */
+
+body[data-theme="dark"] .request-status.pending {
+    background: #78350f;
+    color: #fde68a;
+}
+
+body[data-theme="dark"] .request-status.approved {
+    background: #064e3b;
+    color: #a7f3d0;
+}
+
+body[data-theme="dark"] .request-status.rejected {
+    background: #7f1d1d;
+    color: #fecaca;
+}
+
+/* Actieknoppen aanvragen */
+
+body[data-theme="dark"] .request-action-button.approve {
+    background: #064e3b;
+    color: #a7f3d0;
+    border-color: #047857;
+}
+
+body[data-theme="dark"] .request-action-button.reject {
+    background: #450a0a;
+    color: #fecaca;
+    border-color: #7f1d1d;
+}
+
+/* Uitbetalingen */
+
+body[data-theme="dark"] .payout-table th,
+body[data-theme="dark"] .payout-table td {
+    border-color: var(--line);
+    color: #cbd5e1;
+}
+
+body[data-theme="dark"] .payout-table th {
+    color: var(--muted);
+}
+
+/* Loginpagina */
+
+body[data-theme="dark"] .auth-page {
+    background:
+        radial-gradient(ellipse at top left, #312e81, transparent 50%),
+        var(--bg);
+}
+
+/* Overige kleuren */
+
+body[data-theme="dark"] .department-delete,
+body[data-theme="dark"] #deleteLeave {
+    background: #450a0a;
+    color: #fca5a5;
+    border-color: #7f1d1d;
+}
+
+body[data-theme="dark"] .alert {
+    background: #064e3b;
+    color: #a7f3d0;
+}
+
+body[data-theme="dark"] .alert.error {
+    background: #450a0a;
+    color: #fecaca;
+}
