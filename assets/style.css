@@ -1106,7 +1106,7 @@ dialog .modal-actions .button.secondary:hover { background: #e2e8f0; }
 }
 
 .export-report .export-col-date {
-    width: 120px;
+    width: 180px;
 }
 
 .export-report .export-col-hours {
