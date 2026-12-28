@@ -1087,7 +1087,8 @@ dialog .modal-actions .button.secondary:hover { background: #e2e8f0; }
 .payout-delete-button { white-space: nowrap; }
 #payoutHistory { margin-top: 20px; }
 
-/* Export */
+/* EXPORT START */
+
 
 .export-report {
     font-family: Arial, sans-serif;
@@ -1096,12 +1097,29 @@ dialog .modal-actions .button.secondary:hover { background: #e2e8f0; }
     width: 100%;
 }
 
-.export-report .export-col-name { width: 180px; }
-.export-report .export-col-email { width: 230px; }
-.export-report .export-col-date { width: 120px; }
-.export-report .export-col-hours { width: 100px; }
-.export-report .export-col-calculation { width: 140px; }
-.export-report .export-col-note { width: 280px; }
+.export-report .export-col-name {
+    width: 180px;
+}
+
+.export-report .export-col-email {
+    width: 230px;
+}
+
+.export-report .export-col-date {
+    width: 120px;
+}
+
+.export-report .export-col-hours {
+    width: 100px;
+}
+
+.export-report .export-col-calculation {
+    width: 140px;
+}
+
+.export-report .export-col-note {
+    width: 280px;
+}
 
 .export-report .export-title {
     background-color: #1E3A5F;
@@ -1132,11 +1150,13 @@ dialog .modal-actions .button.secondary:hover { background: #e2e8f0; }
     vertical-align: middle;
 }
 
-.export-report .export-row-even td { background-color: #EFF6FF; }
+.export-report .export-row-even td {
+    background-color: #EFF6FF;
+}
 
 .export-report .export-date {
     white-space: nowrap;
-    mso-number-format: "\\@";
+    mso-number-format: "dd-mm-yyyy hh:mm";
 }
 
 .export-report .export-hours {
@@ -1157,6 +1177,8 @@ dialog .modal-actions .button.secondary:hover { background: #e2e8f0; }
     height: 12px;
     padding: 0;
 }
+
+/* EXPORT END */
 
 /* Aanvragen beheren - admin.php */
 

@@ -77,7 +77,9 @@ $exportCss = substr(
 $sql = '
     SELECT
         l.start_date,
+        l.start_time,
         l.end_date,
+        l.end_time,
         l.hours,
         l.calculation_mode,
         l.note,
@@ -218,11 +220,11 @@ echo "\xEF\xBB\xBF";
             </td>
 
             <td class="export-date">
-                <?= date('d-m-Y', strtotime($r['start_date'])) ?>
+                <?= date('d-m-Y', strtotime($r['start_date'])) . ' ' . substr((string)$r['start_time'], 0, 5) ?>
             </td>
 
             <td class="export-date">
-                <?= date('d-m-Y', strtotime($r['end_date'])) ?>
+                <?= date('d-m-Y', strtotime($r['end_date'])) . ' ' . substr((string)$r['end_time'], 0, 5) ?>
             </td>
 
             <td class="export-hours">
