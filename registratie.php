@@ -146,6 +146,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
 </main>
-
+<script src="assets/theme.js"></script>
 </body>
 </html>

@@ -204,62 +204,7 @@ $roleLabel = $user['role'] === 'admin'
 
 <body>
 
-<header class="topbar">
-    <a class="brand" href="index.php">
-        <span class="brand-mark small-mark">V</span>
-        <?= e(APP_NAME) ?>
-    </a>
-
-    <nav>
-
-        <span class="user-greeting">
-            <span class="user-name">
-                <?= e($user['name']) ?>
-            </span>
-
-            <span class="user-role">
-                <?= ($user['role'] === 'admin') ? 'Beheerder' : 'Medewerker' ?>
-            </span>
-
-            <?php if (!empty($user['work_number'])): ?>
-                <span class="user-work-number">
-                    Werknummer: <?= e($user['work_number']) ?>
-                </span>
-            <?php endif; ?>
-        </span>
-
-        <button
-            type="button"
-            class="notification-button"
-            id="notificationButton"
-            aria-label="Meldingen bekijken"
-            title="Meldingen"
-        >
-            <span class="notification-bell">💡</span>
-            <span class="notification-badge hidden" id="notificationBadge"></span>
-        </button>
-
-        <?php if ($user['role'] === 'admin'): ?>
-            <a href="medewerkers.php">Medewerkers</a>
-            <a href="afdelingen.php">Afdelingen</a>
-            <a href="admin.php">Aanvragen</a>
-        <?php endif; ?>
-
-        <button
-            type="button"
-            id="theme-toggle"
-            class="button secondary"
-            aria-label="Wissel tussen light en dark mode"
-        >
-            <span id="theme-toggle-icon">🌙</span>
-            <span id="theme-toggle-text">Dark mode</span>
-        </button>
-
-        <a href="export.php" class="button secondary">Export CSV</a>
-        <a href="logout.php" class="button secondary">Uitloggen</a>
-
-    </nav>
-</header>
+<?php require_once __DIR__ . '/header.php'; ?>
 
 <main class="container">
 
@@ -814,11 +759,11 @@ window.APP_CONFIG = {
 </script>
 
 <!-- Eerst de HTML-elementen laden, daarna de werking van de app. -->
-<!-- Thema op alle pagina's -->
+
 <script src="assets/theme.js"></script>
 
-<!-- Kalender en overige app-functionaliteit -->
 <script src="assets/elements.js"></script>
 <script src="assets/app.js"></script>
+
 </body>
 </html>
